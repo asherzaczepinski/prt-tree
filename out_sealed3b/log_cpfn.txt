@@ -1,0 +1,12 @@
+openml/satimage {'cpfnhard': 0.332, 'cpfneasy': 0.384, 'cpfnhardtrueK': 0.398}
+openml/isolet {'cpfnhard': 0.301, 'cpfneasy': 0.299, 'cpfnhardtrueK': 0.301}
+openml/mnist_784 {'cpfnhard': 0.417, 'cpfneasy': 0.403, 'cpfnhardtrueK': 0.417}
+openml/gina_prior2 {'cpfnhard': 0.343, 'cpfneasy': 0.379, 'cpfnhardtrueK': 0.343}
+openml/cnae-9 {'cpfnhard': 0.366, 'cpfneasy': 0.337, 'cpfnhardtrueK': 0.368}
+openml/har {'cpfnhard': 0.539, 'cpfneasy': 0.523, 'cpfnhardtrueK': 0.565}
+openml/shuttle {'cpfnhard': 0.031, 'cpfneasy': 0.036, 'cpfnhardtrueK': -0.047}
+openml/Fashion-MNIST {'cpfnhard': 0.362, 'cpfneasy': 0.315, 'cpfnhardtrueK': 0.362}
+openml/UMIST_Faces_Cropped {'cpfnhard': 0.264, 'cpfneasy': 0.421, 'cpfnhardtrueK': 0.264}
+openml/Kuzushiji-MNIST {'cpfnhard': 0.271, 'cpfneasy': 0.222, 'cpfnhardtrueK': 0.271}
+openml/internet_firewall {'cpfnhard': 0.298, 'cpfneasy': 0.43, 'cpfnhardtrueK': 0.43}
+RIVALS DONE clusterpfn 11 {'cpfnhard': 0.32, 'cpfnhardtrueK': 0.334, 'cpfneasy': 0.341, 'cpfneasytrueK': 0.346}

@@ -1,0 +1,57 @@
+switched off/on: ['none', 'nosit', 'wide']
+PRT 2-D model C: 1.77M weights, 96 detectors; practice data v1
+val: 300 made-up sets (151 tricky)
+step 1000 (4 min, 32000 sets seen) loss 0.994 pair 0.174 tree 0.202 pure 0.008 sit 0.693 loose 0.000 vq 0.058 word 2.759 words_in_use 64.000 val ARI 0.616 (best 0.616)
+step 2000 (8 min, 64000 sets seen) loss 1.012 pair 0.239 tree 0.260 pure 0.009 sit 0.693 loose 0.000 vq 0.056 word 2.246 words_in_use 64.000 val ARI 0.655 (best 0.655)
+step 3000 (11 min, 96000 sets seen) loss 0.779 pair 0.144 tree 0.157 pure 0.006 sit 0.693 loose 0.000 vq 0.053 word 2.097 words_in_use 64.000 val ARI 0.670 (best 0.670)
+step 4000 (15 min, 128000 sets seen) loss 0.767 pair 0.147 tree 0.173 pure 0.006 sit 0.693 loose 0.000 vq 0.054 word 1.937 words_in_use 64.000 val ARI 0.688 (best 0.688)
+step 5000 (19 min, 160000 sets seen) loss 0.776 pair 0.169 tree 0.186 pure 0.005 sit 0.693 loose 0.000 vq 0.058 word 1.793 words_in_use 64.000 val ARI 0.716 (best 0.716)
+step 6000 (23 min, 192000 sets seen) loss 0.663 pair 0.106 tree 0.133 pure 0.003 sit 0.693 loose 0.000 vq 0.060 word 1.806 words_in_use 64.000 val ARI 0.735 (best 0.735)
+step 7000 (26 min, 224000 sets seen) loss 0.727 pair 0.165 tree 0.158 pure 0.003 sit 0.693 loose 0.000 vq 0.059 word 1.715 words_in_use 64.000 val ARI 0.734 (best 0.735)
+step 8000 (30 min, 256000 sets seen) loss 0.582 pair 0.082 tree 0.107 pure 0.003 sit 0.693 loose 0.000 vq 0.061 word 1.647 words_in_use 64.000 val ARI 0.763 (best 0.763)
+step 9000 (34 min, 288000 sets seen) loss 0.600 pair 0.092 tree 0.114 pure 0.003 sit 0.693 loose 0.000 vq 0.059 word 1.657 words_in_use 64.000 val ARI 0.760 (best 0.763)
+step 10000 (38 min, 320000 sets seen) loss 0.611 pair 0.091 tree 0.102 pure 0.003 sit 0.693 loose 0.000 vq 0.063 word 1.758 words_in_use 64.000 val ARI 0.779 (best 0.779)
+step 11000 (41 min, 352000 sets seen) loss 0.664 pair 0.122 tree 0.132 pure 0.002 sit 0.693 loose 0.000 vq 0.057 word 1.756 words_in_use 64.000 val ARI 0.781 (best 0.781)
+step 12000 (45 min, 384000 sets seen) loss 0.624 pair 0.101 tree 0.112 pure 0.001 sit 0.693 loose 0.000 vq 0.059 word 1.753 words_in_use 64.000 val ARI 0.796 (best 0.796)
+step 13000 (49 min, 416000 sets seen) loss 0.625 pair 0.114 tree 0.130 pure 0.003 sit 0.693 loose 0.000 vq 0.053 word 1.622 words_in_use 64.000 val ARI 0.796 (best 0.796)
+step 14000 (53 min, 448000 sets seen) loss 0.578 pair 0.079 tree 0.088 pure 0.002 sit 0.693 loose 0.000 vq 0.057 word 1.763 words_in_use 64.000 val ARI 0.813 (best 0.813)
+step 15000 (56 min, 480000 sets seen) loss 0.566 pair 0.080 tree 0.090 pure 0.002 sit 0.693 loose 0.000 vq 0.058 word 1.682 words_in_use 64.000 val ARI 0.821 (best 0.821)
+step 16000 (60 min, 512000 sets seen) loss 0.615 pair 0.107 tree 0.112 pure 0.001 sit 0.693 loose 0.000 vq 0.054 word 1.700 words_in_use 64.000 val ARI 0.828 (best 0.828)
+step 17000 (64 min, 544000 sets seen) loss 0.597 pair 0.085 tree 0.097 pure 0.002 sit 0.693 loose 0.000 vq 0.054 word 1.798 words_in_use 64.000 val ARI 0.829 (best 0.829)
+step 18000 (68 min, 576000 sets seen) loss 0.633 pair 0.113 tree 0.127 pure 0.001 sit 0.693 loose 0.000 vq 0.054 word 1.682 words_in_use 64.000 val ARI 0.838 (best 0.838)
+step 19000 (71 min, 608000 sets seen) loss 0.611 pair 0.106 tree 0.113 pure 0.002 sit 0.693 loose 0.000 vq 0.056 word 1.670 words_in_use 64.000 val ARI 0.844 (best 0.844)
+step 20000 (75 min, 640000 sets seen) loss 0.560 pair 0.077 tree 0.082 pure 0.001 sit 0.693 loose 0.000 vq 0.053 word 1.731 words_in_use 64.000 val ARI 0.842 (best 0.844)
+step 21000 (79 min, 672000 sets seen) loss 0.598 pair 0.103 tree 0.110 pure 0.001 sit 0.693 loose 0.000 vq 0.053 word 1.654 words_in_use 64.000 val ARI 0.854 (best 0.854)
+step 22000 (83 min, 704000 sets seen) loss 0.515 pair 0.060 tree 0.061 pure 0.001 sit 0.693 loose 0.000 vq 0.052 word 1.709 words_in_use 64.000 val ARI 0.853 (best 0.854)
+step 23000 (86 min, 736000 sets seen) loss 0.613 pair 0.110 tree 0.116 pure 0.001 sit 0.693 loose 0.000 vq 0.054 word 1.658 words_in_use 64.000 val ARI 0.853 (best 0.854)
+step 24000 (90 min, 768000 sets seen) loss 0.501 pair 0.070 tree 0.072 pure 0.001 sit 0.693 loose 0.000 vq 0.053 word 1.523 words_in_use 64.000 val ARI 0.859 (best 0.859)
+step 25000 (94 min, 800000 sets seen) loss 0.595 pair 0.105 tree 0.114 pure 0.001 sit 0.693 loose 0.000 vq 0.053 word 1.609 words_in_use 64.000 val ARI 0.853 (best 0.859)
+step 26000 (97 min, 832000 sets seen) loss 0.590 pair 0.103 tree 0.107 pure 0.001 sit 0.693 loose 0.000 vq 0.052 word 1.630 words_in_use 64.000 val ARI 0.854 (best 0.859)
+step 26683 (100 min, 853856 sets seen) loss 0.564 pair 0.090 tree 0.093 pure 0.001 sit 0.693 loose 0.000 vq 0.050 word 1.650 val ARI 0.859 (best 0.859)
+val by read-out: tree@0.4: 0.851, tree@0.5: 0.859, tree@0.6: 0.868, tree@0.7: 0.869, tree@0.8: 0.859, tree@0.9: 0.843, sweep@0.4: 0.835, sweep@0.5: 0.842, sweep@0.6: 0.848, sweep@0.7: 0.848, sweep@0.8: 0.839, sweep@0.9: 0.824, drop@0: 0.857, dropsweep@0: 0.837, pairs@0.4: 0.874, pairs@0.5: 0.880, pairs@0.6: 0.887, pairs@0.7: 0.888, pairs@0.8: 0.882, pairs@0.9: 0.855, pairsauto@0: 0.895
+situation-chosen: normal -> ('pairsauto', 0), tricky -> ('tree', 0.4): val 0.895 (one read-out for all: 0.895)
+chosen on val: pairsauto read-out, threshold 0
+val ARI: normal sets 0.975, tricky touching sets 0.815
+
+== PRT 2-D model C TEST: 143 two-D sets (0.01s per set): ARI 0.721; groups found = true number on 47% of sets (too few 36%, too many 17%)
+PRT2D C_sealc_s0 DONE
+switched off/on: ['none', 'nosit', 'wide']
+PRT 2-D model C: 1.77M weights, 96 detectors; practice data v1
+val: 300 made-up sets (151 tricky)
+val by read-out: tree@0.4: 0.851, tree@0.5: 0.859, tree@0.6: 0.868, tree@0.7: 0.869, tree@0.8: 0.859, tree@0.9: 0.843, sweep@0.4: 0.835, sweep@0.5: 0.842, sweep@0.6: 0.848, sweep@0.7: 0.848, sweep@0.8: 0.839, sweep@0.9: 0.824, drop@0: 0.857, dropsweep@0: 0.837, pairs@0.4: 0.874, pairs@0.5: 0.880, pairs@0.6: 0.887, pairs@0.7: 0.888, pairs@0.8: 0.882, pairs@0.9: 0.855, pairsauto@0: 0.895
+situation-chosen: normal -> ('pairsauto', 0), tricky -> ('tree', 0.4): val 0.895 (one read-out for all: 0.895)
+chosen on val: pairsauto read-out, threshold 0
+val ARI: normal sets 0.975, tricky touching sets 0.815
+
+== PRT 2-D model C TEST_sealed: 30 two-D sets (0.01s per set): ARI 0.714; groups found = true number on 43% of sets (too few 47%, too many 10%)
+PRT2D C_sealc_s0 DONE
+switched off/on: ['none', 'nosit', 'wide']
+PRT 2-D model C: 1.77M weights, 96 detectors; practice data v1
+val: 300 made-up sets (151 tricky)
+val by read-out: tree@0.4: 0.851, tree@0.5: 0.859, tree@0.6: 0.868, tree@0.7: 0.869, tree@0.8: 0.859, tree@0.9: 0.843, sweep@0.4: 0.835, sweep@0.5: 0.842, sweep@0.6: 0.848, sweep@0.7: 0.848, sweep@0.8: 0.839, sweep@0.9: 0.824, drop@0: 0.857, dropsweep@0: 0.837, pairs@0.4: 0.874, pairs@0.5: 0.880, pairs@0.6: 0.887, pairs@0.7: 0.888, pairs@0.8: 0.882, pairs@0.9: 0.855, pairsauto@0: 0.895
+situation-chosen: normal -> ('pairsauto', 0), tricky -> ('tree', 0.4): val 0.895 (one read-out for all: 0.895)
+chosen on val: pairsauto read-out, threshold 0
+val ARI: normal sets 0.975, tricky touching sets 0.815
+
+== PRT 2-D model C TEST_sealedfull: 30 two-D sets (0.01s per set): ARI 0.702; groups found = true number on 37% of sets (too few 47%, too many 17%)
+PRT2D C_sealc_s0 DONE

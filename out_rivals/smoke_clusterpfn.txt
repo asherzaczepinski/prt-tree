@@ -1,0 +1,4 @@
+fcps/engytime {'cpfnhard': 0.809, 'cpfneasy': 0.809, 'cpfnhardtrueK': 0.809}
+fcps/twodiamonds {'cpfnhard': 0.464, 'cpfneasy': 1.0, 'cpfnhardtrueK': 1.0}
+fcps/wingnut {'cpfnhard': 0.399, 'cpfneasy': 0.755, 'cpfnhardtrueK': 0.446}
+RIVALS DONE clusterpfn 3 {'cpfnhard': 0.557, 'cpfnhardtrueK': 0.752, 'cpfneasy': 0.855, 'cpfneasytrueK': 0.855}

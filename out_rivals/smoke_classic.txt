@@ -1,0 +1,4 @@
+fcps/engytime {'spectral': 0.29, 'hdbdbcv': 0.25, 'hdbbest': 0.31}
+fcps/twodiamonds {'spectral': 0.17, 'hdbdbcv': 0.265, 'hdbbest': 0.584}
+fcps/wingnut {'spectral': 0.134, 'hdbdbcv': 0.241, 'hdbbest': 0.301}
+RIVALS DONE classic 3 {'spectral': 0.198, 'hdbdbcv': 0.252, 'hdbbest': 0.398}

@@ -1,0 +1,62 @@
+7542 OpenML datasets listed
+58 UMAP candidates, 1 real 2-D candidates
+DROP (filter) openml/yeast
+DROP (load failed) satimage TypeError
+DROP (filter) openml/meta_stream_intervals.arff
+KEEP umap openml/isolet (id 300): 3000 points, 26 groups, 26s
+DROP (load failed) tr45.wc ValueError
+DROP (load failed) tr31.wc ValueError
+DROP (load failed) oh15.wc ValueError
+DROP (load failed) fbis.wc ValueError
+DROP (load failed) re0.wc ValueError
+DROP (load failed) oh0.wc ValueError
+DROP (load failed) la2s.wc ValueError
+DROP (load failed) oh5.wc ValueError
+DROP (load failed) re1.wc ValueError
+DROP (load failed) la1s.wc ValueError
+DROP (load failed) wap.wc ValueError
+DROP (load failed) ohscal.wc ValueError
+DROP (load failed) tr41.wc ValueError
+DROP (load failed) oh10.wc ValueError
+DROP (load failed) mnist_784 TypeError
+DROP (load failed) gina_prior2 TypeError
+DROP (filter) openml/eating
+DROP (load failed) cnae-9 TypeError
+DROP (load failed) har TypeError
+DROP (load failed) walking-activity TypeError
+DROP (load failed) wine-quality-white TypeError
+DROP (load failed) shuttle TypeError
+DROP (load failed) wine-quality-red TypeError
+DROP (load failed) CIFAR_10_small TypeError
+DROP (load failed) CIFAR_10 TypeError
+DROP (load failed) Fashion-MNIST TypeError
+DROP (filter) openml/jungle_chess_2pcs_raw_endgame_complete
+DROP (load failed) SVHN TypeError
+DROP (load failed) UMIST_Faces_Cropped TypeError
+DROP (load failed) STL-10 TypeError
+DROP (load failed) dilbert TypeError
+DROP (load failed) fabert TypeError
+DROP (load failed) robert TypeError
+DROP (load failed) volkert TypeError
+DROP (load failed) jannis TypeError
+DROP (load failed) Kuzushiji-MNIST TypeError
+DROP (load failed) SVHN_small TypeError
+DROP (load failed) SVHN_medium ValueError
+DROP (filter) openml/yeast_seed_0_nrows_2000_nclasses_10_ncols_100_stratify_True
+DROP (filter) openml/yeast_seed_1_nrows_2000_nclasses_10_ncols_100_stratify_True
+DROP (filter) openml/yeast_seed_2_nrows_2000_nclasses_10_ncols_100_stratify_True
+DROP (filter) openml/yeast_seed_3_nrows_2000_nclasses_10_ncols_100_stratify_True
+DROP (filter) openml/yeast_seed_4_nrows_2000_nclasses_10_ncols_100_stratify_True
+DROP (load failed) wine-quality-white_seed_0_nrows_2000_nclasses_10_ncols_100_stratify_True TypeError
+DROP (load failed) wine-quality-white_seed_1_nrows_2000_nclasses_10_ncols_100_stratify_True TypeError
+DROP (load failed) wine-quality-white_seed_2_nrows_2000_nclasses_10_ncols_100_stratify_True TypeError
+DROP (load failed) wine-quality-white_seed_3_nrows_2000_nclasses_10_ncols_100_stratify_True TypeError
+DROP (load failed) wine-quality-white_seed_4_nrows_2000_nclasses_10_ncols_100_stratify_True TypeError
+DROP (filter) openml/Otto-Group-Product-Classification-Challenge
+DROP (filter) openml/Risk_Level_Classification
+KEEP umap openml/internet_firewall (id 46936): 3000 points, 4 groups, 11s
+DROP (load failed) Afro_Mnist_Dataset TypeError
+DROP (load failed) Afro_Mnist_Dataset_For_2026_ML_Course TypeError
+DROP (filter) openml/DialGlyph
+DROP (load failed) prnn_synth TypeError
+2 sets; 1 with 10+ groups; sha256 1ee0b082da118d76 BUILD DONE

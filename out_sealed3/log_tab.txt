@@ -1,0 +1,5 @@
+Loading checkpoint from: /root/radius/picker/../rivals_ext/TabClustPFN/checkpoints/step-10000.ckpt
+Model (TabClusterIMAB) loaded successfully.
+openml/isolet 0.229 0.291
+openml/internet_firewall 0.671 0.849
+RIVALS DONE tabclust 2 {'tabauto': 0.45, 'tabtrueK': 0.57}

@@ -1,0 +1,14 @@
+Sun Dec 27 17:05:32 UTC 2026 start; 32 cores
+Sun Dec 27 17:05:36 UTC 2026 smoke passed: RIVALS3 DONE 3 {'ari_spec_knn10': 0.14, 'ari_spec_knn15': 0.173, 'ari_spec_ls7': 0.198, 'ari_spec_ls14': 0.432, 'ari_dpc_gap': 0.742, 'ari_dpc_3sd': 0.686, 'ari_meanshift': 0.733, 'ari_affprop': 0.148, 'ari_optics': 0.053, 'ari_genie_sil': 0.731, 'ari_genie_silw': 0.731, 'ari_genie_wcnn': 0.865, 'ar
+RIVALS3 DONE 18 {'ari_spec_knn10': 0.245, 'ari_spec_knn15': 0.281, 'ari_spec_ls7': 0.331, 'ari_spec_ls14': 0.363, 'ari_d
+RIVALS3 DONE 18 {'ari_spec_knn10': 0.358, 'ari_spec_knn15': 0.467, 'ari_spec_ls7': 0.426, 'ari_spec_ls14': 0.568, 'ari_d
+RIVALS3 DONE 18 {'ari_spec_knn10': 0.224, 'ari_spec_knn15': 0.257, 'ari_spec_ls7': 0.233, 'ari_spec_ls14': 0.384, 'ari_d
+RIVALS3 DONE 18 {'ari_spec_knn10': 0.318, 'ari_spec_knn15': 0.382, 'ari_spec_ls7': 0.443, 'ari_spec_ls14': 0.605, 'ari_d
+RIVALS3 DONE 18 {'ari_spec_knn10': 0.338, 'ari_spec_knn15': 0.378, 'ari_spec_ls7': 0.369, 'ari_spec_ls14': 0.559, 'ari_d
+RIVALS3 DONE 18 {'ari_spec_knn10': 0.402, 'ari_spec_knn15': 0.469, 'ari_spec_ls7': 0.422, 'ari_spec_ls14': 0.597, 'ari_d
+RIVALS3 DONE 18 {'ari_spec_knn10': 0.342, 'ari_spec_knn15': 0.42, 'ari_spec_ls7': 0.474, 'ari_spec_ls14': 0.582, 'ari_dp
+RIVALS3 DONE 17 {'ari_spec_knn10': 0.274, 'ari_spec_knn15': 0.303, 'ari_spec_ls7': 0.31, 'ari_spec_ls14': 0.391, 'ari_dp
+RIVALS3 DONE 32 {'ari_spec_knn10': 0.201, 'ari_spec_knn15': 0.214, 'ari_spec_ls7': 0.209, 'ari_spec_ls14': 0.218, 'ari_d
+RIVALS3 DONE 30 {'ari_spec_knn10': 0.25, 'ari_spec_knn15': 0.288, 'ari_spec_ls7': 0.249, 'ari_spec_ls14': 0.384, 'ari_dp
+RIVALS3 DONE 11 {'ari_spec_knn10': 0.351, 'ari_spec_knn15': 0.388, 'ari_spec_ls7': 0.353, 'ari_spec_ls14': 0.427, 'ari_d
+Sun Dec 27 17:06:02 UTC 2026 all done

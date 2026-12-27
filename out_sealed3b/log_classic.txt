@@ -1,0 +1,12 @@
+openml/satimage {'spectral': 0.279, 'hdbdbcv': 0.369, 'hdbbest': 0.369}
+openml/isolet {'spectral': 0.472, 'hdbdbcv': 0.543, 'hdbbest': 0.543}
+openml/mnist_784 {'spectral': 0.399, 'hdbdbcv': 0.363, 'hdbbest': 0.409}
+openml/gina_prior2 {'spectral': 0.402, 'hdbdbcv': 0.268, 'hdbbest': 0.413}
+openml/cnae-9 {'spectral': 0.527, 'hdbdbcv': 0.255, 'hdbbest': 0.255}
+openml/har {'spectral': 0.286, 'hdbdbcv': 0.523, 'hdbbest': 0.523}
+openml/shuttle {'spectral': 0.07, 'hdbdbcv': 0.064, 'hdbbest': 0.146}
+openml/Fashion-MNIST {'spectral': 0.397, 'hdbdbcv': 0.388, 'hdbbest': 0.388}
+openml/UMIST_Faces_Cropped {'spectral': 0.518, 'hdbdbcv': 0.555, 'hdbbest': 0.555}
+openml/Kuzushiji-MNIST {'spectral': 0.362, 'hdbdbcv': 0.201, 'hdbbest': 0.277}
+openml/internet_firewall {'spectral': 0.172, 'hdbdbcv': 0.163, 'hdbbest': 0.494}
+RIVALS DONE classic 11 {'spectral': 0.353, 'hdbdbcv': 0.336, 'hdbbest': 0.397}

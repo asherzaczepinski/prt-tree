@@ -1,0 +1,6 @@
+Loading checkpoint from: /root/radius/picker/../rivals_ext/TabClustPFN/checkpoints/step-10000.ckpt
+Model (TabClusterIMAB) loaded successfully.
+fcps/engytime 0.536 0.741
+fcps/twodiamonds 0.351 0.969
+fcps/wingnut 0.303 0.247
+RIVALS DONE tabclust 3 {'tabauto': 0.397, 'tabtrueK': 0.653}

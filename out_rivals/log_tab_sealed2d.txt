@@ -1,0 +1,33 @@
+Loading checkpoint from: /root/radius/picker/../rivals_ext/TabClustPFN/checkpoints/step-10000.ckpt
+Model (TabClusterIMAB) loaded successfully.
+barton/2sp2glob 0.726 0.72
+barton/3MC 0.546 0.804
+barton/banana 0.262 0.602
+barton/circle 0.054 -0.003
+barton/complex9 0.369 0.372
+barton/cure-t2-4k 0.454 0.495
+barton/curves1 0.42 1.0
+barton/curves2 0.269 0.232
+barton/dartboard1 0.079 0.001
+barton/dartboard2 0.373 0.391
+barton/donut1 0.543 1.0
+barton/donut2 0.314 0.296
+barton/donut3 0.726 0.852
+barton/donutcurves 0.526 0.515
+barton/ds3c3sc6 0.347 0.389
+barton/impossible 0.57 0.633
+barton/rings 0.36 0.451
+barton/smile1 0.747 0.461
+barton/smile2 0.707 0.728
+barton/smile3 0.387 0.402
+barton/spiralsquare 0.421 0.283
+barton/zelnik1 0.629 0.511
+barton/zelnik2 0.756 0.846
+barton/zelnik3 0.684 0.301
+barton/zelnik6 0.849 0.78
+sipu/asymmetric 0.594 0.568
+sipu/overlap 0.627 0.627
+sipu/skewed 0.615 0.566
+sipu/unbalance2 0.995 0.996
+elki/mouse 0.342 0.502
+RIVALS DONE tabclust 30 {'tabauto': 0.51, 'tabtrueK': 0.544}

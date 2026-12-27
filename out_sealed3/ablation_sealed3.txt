@@ -1,0 +1,12 @@
+== 2 two-D sets (sealed3); 1 of them without heavy overlap ('reachable') ==
+   silhouette (K 2-60) = 0.198 all, 0.040 reachable; vs = minus silhouette, 95% interval over sets, wins-losses
+  0.383 (0.410 reachable)  k-means + silhouette K 2-10      vs +0.185 [+0.000, +0.370] W-L 1-0 | 0.05s/set
+  0.353 (0.163 reachable)  HDBSCAN (min size 5)             vs +0.155 [+0.123, +0.186] W-L 2-0 | 0.01s/set
+  0.359 (0.176 reachable)  Gaussian mixture, K by BIC       vs +0.160 [+0.136, +0.185] W-L 2-0 | 1.34s/set
+  0.248 (0.041 reachable)  Ward tree + silhouette K 2-60    vs +0.050 [+0.001, +0.100] W-L 1-0 | 0.14s/set
+  0.198 (0.050 reachable)  Genie + silhouette K 2-60        vs -0.000 [-0.010, +0.010] W-L 0-1 | 0.12s/set
+  0.658 (0.740 reachable)  Genie TOLD the true K (ceiling)  vs +0.460 [+0.220, +0.700] W-L 2-0 | 0.00s/set
+
+-- PRT B variants (vs ref = minus 'sealc'; seeds = separate trainings, each set's score averaged over them; spread = how far apart the seeds' means are) --
+  sealc    0.503 (0.633 reachable) [seeds 4, spread 0.135]  vs silhouette +0.305 [+0.016, +0.593] W-L 2-0 | right K 0% | val 0.876 | read-out pairs@0.7; pairsauto@0 | 0.02s/set
+ABLATION DONE

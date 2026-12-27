@@ -1,0 +1,12 @@
+Sun Dec 27 13:51:19 UTC 2026 start; NVIDIA RTX A4000
+Sun Dec 27 13:51:33 UTC 2026 smoke passed
+RIVALS DONE classic 143 {'spectral': 0.376, 'hdbdbcv': 0.55, 'hdbbest': 0.638}
+RIVALS DONE classic 32 {'spectral': 0.209, 'hdbdbcv': 0.355, 'hdbbest': 0.517}
+RIVALS DONE classic 30 {'spectral': 0.249, 'hdbdbcv': 0.583, 'hdbbest': 0.702}
+RIVALS DONE clusterpfn 143 {'cpfnhard': 0.58, 'cpfnhardtrueK': 0.614, 'cpfneasy': 0.553, 'cpfneasytrueK': 0.571}
+RIVALS DONE clusterpfn 32 {'cpfnhard': 0.274, 'cpfnhardtrueK': 0.329, 'cpfneasy': 0.272, 'cpfneasytrueK': 0.321}
+RIVALS DONE clusterpfn 30 {'cpfnhard': 0.566, 'cpfnhardtrueK': 0.607, 'cpfneasy': 0.511, 'cpfneasytrueK': 0.608}
+RIVALS DONE tabclust 143 {'tabauto': 0.584, 'tabtrueK': 0.614}
+RIVALS DONE tabclust 32 {'tabauto': 0.311, 'tabtrueK': 0.35}
+RIVALS DONE tabclust 30 {'tabauto': 0.51, 'tabtrueK': 0.544}
+Sun Dec 27 13:53:52 UTC 2026 all done

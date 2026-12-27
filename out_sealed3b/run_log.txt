@@ -1,0 +1,78 @@
+Sun Dec 27 16:10:39 UTC 2026 start; NVIDIA GeForce RTX 4090, 24564 MiB; 56 cores, 62 GB RAM
+Sun Dec 27 16:18:08 UTC 2026 restarted build (fork/OpenMP crash fixed: spawn workers)
+Sun Dec 27 16:18:09 UTC 2026 start; NVIDIA GeForce RTX 4090, 24564 MiB; 56 cores, 62 GB RAM
+Sun Dec 27 16:47:25 UTC 2026 build: 11 sets; 6 with 10+ groups; sha256 6e516d7bebe40003 BUILD DONE
+/opt/conda/lib/python3.11/site-packages/sklearn/cluster/_hdbscan/hdbscan.py:722: FutureWarning: The default value of `copy` will change from False to True in 1.10. Explicitly set a value for `copy` to silence this warning.
+  warn(
+/opt/conda/lib/python3.11/site-packages/sklearn/cluster/_hdbscan/hdbscan.py:722: FutureWarning: The default value of `copy` will change from False to True in 1.10. Explicitly set a value for `copy` to silence this warning.
+  warn(
+/opt/conda/lib/python3.11/site-packages/sklearn/cluster/_hdbscan/hdbscan.py:722: FutureWarning: The default value of `copy` will change from False to True in 1.10. Explicitly set a value for `copy` to silence this warning.
+  warn(
+/opt/conda/lib/python3.11/site-packages/sklearn/cluster/_hdbscan/hdbscan.py:722: FutureWarning: The default value of `copy` will change from False to True in 1.10. Explicitly set a value for `copy` to silence this warning.
+  warn(
+/opt/conda/lib/python3.11/site-packages/sklearn/cluster/_hdbscan/hdbscan.py:722: FutureWarning: The default value of `copy` will change from False to True in 1.10. Explicitly set a value for `copy` to silence this warning.
+  warn(
+/opt/conda/lib/python3.11/site-packages/sklearn/cluster/_hdbscan/hdbscan.py:722: FutureWarning: The default value of `copy` will change from False to True in 1.10. Explicitly set a value for `copy` to silence this warning.
+  warn(
+/opt/conda/lib/python3.11/site-packages/sklearn/cluster/_hdbscan/hdbscan.py:722: FutureWarning: The default value of `copy` will change from False to True in 1.10. Explicitly set a value for `copy` to silence this warning.
+  warn(
+/opt/conda/lib/python3.11/site-packages/sklearn/cluster/_hdbscan/hdbscan.py:722: FutureWarning: The default value of `copy` will change from False to True in 1.10. Explicitly set a value for `copy` to silence this warning.
+  warn(
+/opt/conda/lib/python3.11/site-packages/sklearn/cluster/_hdbscan/hdbscan.py:722: FutureWarning: The default value of `copy` will change from False to True in 1.10. Explicitly set a value for `copy` to silence this warning.
+  warn(
+/opt/conda/lib/python3.11/site-packages/sklearn/cluster/_hdbscan/hdbscan.py:722: FutureWarning: The default value of `copy` will change from False to True in 1.10. Explicitly set a value for `copy` to silence this warning.
+  warn(
+/opt/conda/lib/python3.11/site-packages/sklearn/cluster/_hdbscan/hdbscan.py:722: FutureWarning: The default value of `copy` will change from False to True in 1.10. Explicitly set a value for `copy` to silence this warning.
+  warn(
+baselines_sealed3: kmsil60 0.366 (1.17s/set), kmsil10 0.425 (0.08s/set), hdbscan5 0.347 (0.01s/set), gmmbic 0.391 (2.13s/set), wardsil 0.300 (0.16s/set), geniesil 0.302 (0.14s/set)
+== 11 two-D sets (sealed3); 2 of them without heavy overlap ('reachable') ==
+   silhouette (K 2-60) = 0.366 all, 0.031 reachable; vs = minus silhouette, 95% interval over sets, wins-losses
+  0.425 (0.312 reachable)  k-means + silhouette K 2-10      vs +0.059 [-0.047, +0.167] W-L 4-2 | 0.08s/set
+  0.347 (0.113 reachable)  HDBSCAN (min size 5)             vs -0.019 [-0.093, +0.051] W-L 5-5 | 0.01s/set
+  0.391 (0.129 reachable)  Gaussian mixture, K by BIC       vs +0.025 [-0.039, +0.090] W-L 5-3 | 2.13s/set
+  0.300 (0.032 reachable)  Ward tree + silhouette K 2-60    vs -0.066 [-0.156, +0.009] W-L 3-5 | 0.16s/set
+  0.302 (0.037 reachable)  Genie + silhouette K 2-60        vs -0.064 [-0.126, -0.015] W-L 0-6 | 0.14s/set
+  0.543 (0.638 reachable)  Genie TOLD the true K (ceiling)  vs +0.177 [+0.058, +0.316] W-L 9-1 | 0.00s/set
+
+-- PRT B variants (vs ref = minus 'sealc'; seeds = separate trainings, each set's score averaged over them; spread = how far apart the seeds' means are) --
+  sealc    0.386 (0.408 reachable) [seeds 4, spread 0.084]  vs silhouette +0.020 [-0.079, +0.148] W-L 5-6 | right K 0% | val 0.876 | read-out pairs@0.7; pairsauto@0 | 0.02s/set
+ABLATION DONE
+/opt/conda/lib/python3.11/site-packages/sklearn/cluster/_hdbscan/hdbscan.py:722: FutureWarning: The default value of `copy` will change from False to True in 1.10. Explicitly set a value for `copy` to silence this warning.
+  warn(
+/opt/conda/lib/python3.11/site-packages/sklearn/cluster/_hdbscan/hdbscan.py:722: FutureWarning: The default value of `copy` will change from False to True in 1.10. Explicitly set a value for `copy` to silence this warning.
+  warn(
+/opt/conda/lib/python3.11/site-packages/sklearn/cluster/_hdbscan/hdbscan.py:722: FutureWarning: The default value of `copy` will change from False to True in 1.10. Explicitly set a value for `copy` to silence this warning.
+  warn(
+/opt/conda/lib/python3.11/site-packages/sklearn/cluster/_hdbscan/hdbscan.py:722: FutureWarning: The default value of `copy` will change from False to True in 1.10. Explicitly set a value for `copy` to silence this warning.
+  warn(
+/opt/conda/lib/python3.11/site-packages/sklearn/cluster/_hdbscan/hdbscan.py:722: FutureWarning: The default value of `copy` will change from False to True in 1.10. Explicitly set a value for `copy` to silence this warning.
+  warn(
+/opt/conda/lib/python3.11/site-packages/sklearn/cluster/_hdbscan/hdbscan.py:722: FutureWarning: The default value of `copy` will change from False to True in 1.10. Explicitly set a value for `copy` to silence this warning.
+  warn(
+/opt/conda/lib/python3.11/site-packages/sklearn/cluster/_hdbscan/hdbscan.py:722: FutureWarning: The default value of `copy` will change from False to True in 1.10. Explicitly set a value for `copy` to silence this warning.
+  warn(
+/opt/conda/lib/python3.11/site-packages/sklearn/cluster/_hdbscan/hdbscan.py:722: FutureWarning: The default value of `copy` will change from False to True in 1.10. Explicitly set a value for `copy` to silence this warning.
+  warn(
+/opt/conda/lib/python3.11/site-packages/sklearn/cluster/_hdbscan/hdbscan.py:722: FutureWarning: The default value of `copy` will change from False to True in 1.10. Explicitly set a value for `copy` to silence this warning.
+  warn(
+/opt/conda/lib/python3.11/site-packages/sklearn/cluster/_hdbscan/hdbscan.py:722: FutureWarning: The default value of `copy` will change from False to True in 1.10. Explicitly set a value for `copy` to silence this warning.
+  warn(
+/opt/conda/lib/python3.11/site-packages/sklearn/cluster/_hdbscan/hdbscan.py:722: FutureWarning: The default value of `copy` will change from False to True in 1.10. Explicitly set a value for `copy` to silence this warning.
+  warn(
+baselines_sealed3full: kmsil60 0.406 (12.68s/set), kmsil10 0.438 (1.55s/set), hdbscan5 0.196 (0.07s/set), gmmbic 0.310 (5.91s/set), wardsil 0.368 (10.51s/set), geniesil 0.354 (9.90s/set)
+== 11 two-D sets (sealed3full); 2 of them without heavy overlap ('reachable') ==
+   silhouette (K 2-60) = 0.406 all, 0.040 reachable; vs = minus silhouette, 95% interval over sets, wins-losses
+  0.438 (0.290 reachable)  k-means + silhouette K 2-10      vs +0.032 [-0.025, +0.107] W-L 2-3 | 1.55s/set
+  0.196 (0.010 reachable)  HDBSCAN (min size 5)             vs -0.210 [-0.336, -0.093] W-L 2-9 | 0.07s/set
+  0.310 (0.072 reachable)  Gaussian mixture, K by BIC       vs -0.096 [-0.188, -0.010] W-L 4-7 | 5.91s/set
+  0.368 (0.037 reachable)  Ward tree + silhouette K 2-60    vs -0.038 [-0.131, +0.031] W-L 2-4 | 10.51s/set
+  0.354 (0.406 reachable)  Genie + silhouette K 2-60        vs -0.052 [-0.197, +0.136] W-L 2-6 | 9.90s/set
+  0.463 (0.309 reachable)  Genie TOLD the true K (ceiling)  vs +0.056 [-0.027, +0.153] W-L 7-4 | 0.00s/set
+
+-- PRT B variants (vs ref = minus 'sealc'; seeds = separate trainings, each set's score averaged over them; spread = how far apart the seeds' means are) --
+  sealc    0.347 (0.374 reachable) [seeds 4, spread 0.062]  vs silhouette -0.059 [-0.181, +0.089] W-L 3-7 | right K 0% | val 0.876 | read-out pairs@0.7; pairsauto@0 | 0.02s/set
+ABLATION DONE
+RIVALS DONE classic 11 {'spectral': 0.353, 'hdbdbcv': 0.336, 'hdbbest': 0.397}
+RIVALS DONE clusterpfn 11 {'cpfnhard': 0.32, 'cpfnhardtrueK': 0.334, 'cpfneasy': 0.341, 'cpfneasytrueK': 0.346}
+RIVALS DONE tabclust 11 {'tabauto': 0.421, 'tabtrueK': 0.429}
+Sun Dec 27 16:50:18 UTC 2026 all done

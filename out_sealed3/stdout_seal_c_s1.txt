@@ -1,0 +1,20 @@
+switched off/on: ['none', 'nosit', 'wide']
+PRT 2-D model C: 1.77M weights, 96 detectors; practice data v1
+val: 300 made-up sets (151 tricky)
+val by read-out: tree@0.4: 0.868, tree@0.5: 0.876, tree@0.6: 0.881, tree@0.7: 0.883, tree@0.8: 0.878, tree@0.9: 0.859, sweep@0.4: 0.841, sweep@0.5: 0.847, sweep@0.6: 0.851, sweep@0.7: 0.852, sweep@0.8: 0.847, sweep@0.9: 0.829, drop@0: 0.874, dropsweep@0: 0.844, pairs@0.4: 0.863, pairs@0.5: 0.882, pairs@0.6: 0.888, pairs@0.7: 0.893, pairs@0.8: 0.885, pairs@0.9: 0.856, pairsauto@0: 0.892
+situation-chosen: normal -> ('pairs', 0.7), tricky -> ('tree', 0.4): val 0.893 (one read-out for all: 0.893)
+chosen on val: pairs read-out, threshold 0.7
+val ARI: normal sets 0.977, tricky touching sets 0.809
+
+== PRT 2-D model C TEST_sealed3: 2 two-D sets (0.01s per set): ARI 0.409; groups found = true number on 0% of sets (too few 50%, too many 50%)
+PRT2D C_sealc_s1 DONE
+switched off/on: ['none', 'nosit', 'wide']
+PRT 2-D model C: 1.77M weights, 96 detectors; practice data v1
+val: 300 made-up sets (151 tricky)
+val by read-out: tree@0.4: 0.868, tree@0.5: 0.876, tree@0.6: 0.881, tree@0.7: 0.883, tree@0.8: 0.878, tree@0.9: 0.859, sweep@0.4: 0.841, sweep@0.5: 0.847, sweep@0.6: 0.851, sweep@0.7: 0.852, sweep@0.8: 0.847, sweep@0.9: 0.829, drop@0: 0.874, dropsweep@0: 0.844, pairs@0.4: 0.863, pairs@0.5: 0.882, pairs@0.6: 0.888, pairs@0.7: 0.893, pairs@0.8: 0.885, pairs@0.9: 0.856, pairsauto@0: 0.892
+situation-chosen: normal -> ('pairs', 0.7), tricky -> ('tree', 0.4): val 0.893 (one read-out for all: 0.893)
+chosen on val: pairs read-out, threshold 0.7
+val ARI: normal sets 0.977, tricky touching sets 0.809
+
+== PRT 2-D model C TEST_sealed3full: 2 two-D sets (0.02s per set): ARI 0.397; groups found = true number on 0% of sets (too few 50%, too many 50%)
+PRT2D C_sealc_s1 DONE

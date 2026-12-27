@@ -1,0 +1,62 @@
+7586 OpenML datasets listed
+58 UMAP candidates, 1 real 2-D candidates
+DROP (filter) openml/yeast
+KEEP umap openml/satimage (id 182): 3000 points, 6 groups, 20s
+DROP (filter) openml/meta_stream_intervals.arff
+KEEP umap openml/isolet (id 300): 3000 points, 26 groups, 19s
+DROP (filter) openml/tr45.wc
+DROP (filter) openml/tr31.wc
+DROP (filter) openml/oh15.wc
+DROP (filter) openml/fbis.wc
+DROP (filter) openml/re0.wc
+DROP (filter) openml/oh0.wc
+DROP (filter) openml/la2s.wc
+DROP (filter) openml/oh5.wc
+DROP (filter) openml/re1.wc
+DROP (filter) openml/la1s.wc
+DROP (filter) openml/wap.wc
+DROP (filter) openml/ohscal.wc
+DROP (filter) openml/tr41.wc
+DROP (filter) openml/oh10.wc
+KEEP umap openml/mnist_784 (id 554): 3000 points, 10 groups, 51s
+KEEP umap openml/gina_prior2 (id 1041): 3000 points, 10 groups, 10s
+DROP (filter) openml/eating
+KEEP umap openml/cnae-9 (id 1468): 1080 points, 9 groups, 4s
+KEEP umap openml/har (id 1478): 3000 points, 6 groups, 34s
+DROP (filter) openml/walking-activity
+DROP (filter) openml/wine-quality-white
+KEEP umap openml/shuttle (id 40685): 3000 points, 5 groups, 7s
+DROP (filter) openml/wine-quality-red
+DROP (filter) openml/CIFAR_10_small
+DROP (filter) openml/CIFAR_10
+KEEP umap openml/Fashion-MNIST (id 40996): 3000 points, 10 groups, 91s
+DROP (filter) openml/jungle_chess_2pcs_raw_endgame_complete
+DROP (filter) openml/SVHN
+KEEP umap openml/UMIST_Faces_Cropped (id 41084): 575 points, 20 groups, 16s
+DROP (filter) openml/STL-10
+DROP (filter) openml/dilbert
+DROP (filter) openml/fabert
+DROP (filter) openml/robert
+DROP (filter) openml/volkert
+DROP (filter) openml/jannis
+KEEP umap openml/Kuzushiji-MNIST (id 41982): 3000 points, 10 groups, 74s
+DROP (filter) openml/SVHN_small
+DROP (filter) openml/SVHN_medium
+DROP (filter) openml/yeast_seed_0_nrows_2000_nclasses_10_ncols_100_stratify_True
+DROP (filter) openml/yeast_seed_1_nrows_2000_nclasses_10_ncols_100_stratify_True
+DROP (filter) openml/yeast_seed_2_nrows_2000_nclasses_10_ncols_100_stratify_True
+DROP (filter) openml/yeast_seed_3_nrows_2000_nclasses_10_ncols_100_stratify_True
+DROP (filter) openml/yeast_seed_4_nrows_2000_nclasses_10_ncols_100_stratify_True
+DROP (filter) openml/wine-quality-white_seed_0_nrows_2000_nclasses_10_ncols_100_stratify_True
+DROP (filter) openml/wine-quality-white_seed_1_nrows_2000_nclasses_10_ncols_100_stratify_True
+DROP (filter) openml/wine-quality-white_seed_2_nrows_2000_nclasses_10_ncols_100_stratify_True
+DROP (filter) openml/wine-quality-white_seed_3_nrows_2000_nclasses_10_ncols_100_stratify_True
+DROP (filter) openml/wine-quality-white_seed_4_nrows_2000_nclasses_10_ncols_100_stratify_True
+DROP (filter) openml/Otto-Group-Product-Classification-Challenge
+DROP (filter) openml/Risk_Level_Classification
+KEEP umap openml/internet_firewall (id 46936): 3000 points, 4 groups, 5s
+DROP (filter) openml/Afro_Mnist_Dataset
+DROP (filter) openml/Afro_Mnist_Dataset_For_2026_ML_Course
+DROP (filter) openml/DialGlyph
+DROP (filter) openml/prnn_synth
+11 sets; 6 with 10+ groups; sha256 6e516d7bebe40003 BUILD DONE

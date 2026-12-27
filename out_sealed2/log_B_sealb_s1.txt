@@ -1,0 +1,47 @@
+switched off/on: ['nodens', 'nodir', 'noedge', 'nosit']
+PRT 2-D model B: 2.08M weights, 96 detectors; practice data v1
+val: 300 made-up sets (151 tricky)
+step 1000 (6 min, 32000 sets seen) loss 0.484 pair 0.241 tree 0.240 pure 0.003 sit 0.723 loose 0.000 val ARI 0.713 (best 0.713)
+step 2000 (12 min, 64000 sets seen) loss 0.296 pair 0.153 tree 0.141 pure 0.002 sit 0.694 loose 0.000 val ARI 0.761 (best 0.761)
+step 3000 (17 min, 96000 sets seen) loss 0.266 pair 0.133 tree 0.131 pure 0.002 sit 0.699 loose 0.000 val ARI 0.766 (best 0.766)
+step 4000 (23 min, 128000 sets seen) loss 0.350 pair 0.175 tree 0.173 pure 0.002 sit 0.709 loose 0.000 val ARI 0.781 (best 0.781)
+step 5000 (29 min, 160000 sets seen) loss 0.305 pair 0.149 tree 0.154 pure 0.002 sit 0.731 loose 0.000 val ARI 0.790 (best 0.790)
+step 6000 (35 min, 192000 sets seen) loss 0.267 pair 0.137 tree 0.129 pure 0.001 sit 0.709 loose 0.000 val ARI 0.797 (best 0.797)
+step 7000 (41 min, 224000 sets seen) loss 0.204 pair 0.107 tree 0.097 pure 0.001 sit 0.709 loose 0.000 val ARI 0.797 (best 0.797)
+step 8000 (47 min, 256000 sets seen) loss 0.231 pair 0.117 tree 0.113 pure 0.002 sit 0.710 loose 0.000 val ARI 0.809 (best 0.809)
+step 9000 (53 min, 288000 sets seen) loss 0.167 pair 0.084 tree 0.081 pure 0.001 sit 0.707 loose 0.000 val ARI 0.823 (best 0.823)
+step 10000 (59 min, 320000 sets seen) loss 0.289 pair 0.144 tree 0.144 pure 0.001 sit 0.720 loose 0.000 val ARI 0.826 (best 0.826)
+step 11000 (65 min, 352000 sets seen) loss 0.202 pair 0.103 tree 0.098 pure 0.001 sit 0.711 loose 0.000 val ARI 0.825 (best 0.826)
+step 12000 (71 min, 384000 sets seen) loss 0.213 pair 0.111 tree 0.101 pure 0.001 sit 0.701 loose 0.000 val ARI 0.834 (best 0.834)
+step 13000 (77 min, 416000 sets seen) loss 0.253 pair 0.135 tree 0.117 pure 0.001 sit 0.707 loose 0.000 val ARI 0.837 (best 0.837)
+step 14000 (83 min, 448000 sets seen) loss 0.223 pair 0.116 tree 0.106 pure 0.001 sit 0.708 loose 0.000 val ARI 0.837 (best 0.837)
+step 15000 (89 min, 480000 sets seen) loss 0.173 pair 0.093 tree 0.079 pure 0.001 sit 0.705 loose 0.000 val ARI 0.843 (best 0.843)
+step 16000 (95 min, 512000 sets seen) loss 0.217 pair 0.111 tree 0.105 pure 0.001 sit 0.706 loose 0.000 val ARI 0.844 (best 0.844)
+step 16820 (100 min, 538240 sets seen) loss 0.194 pair 0.098 tree 0.095 pure 0.001 sit 0.705 loose 0.000 val ARI 0.845 (best 0.845)
+val by read-out: tree@0.4: 0.832, tree@0.5: 0.845, tree@0.6: 0.850, tree@0.7: 0.843, tree@0.8: 0.831, tree@0.9: 0.804, sweep@0.4: 0.801, sweep@0.5: 0.813, sweep@0.6: 0.817, sweep@0.7: 0.810, sweep@0.8: 0.799, sweep@0.9: 0.776, drop@0: 0.837, dropsweep@0: 0.804, pairs@0.4: 0.828, pairs@0.5: 0.837, pairs@0.6: 0.849
+situation-chosen: normal -> ('tree', 0.6), tricky -> ('tree', 0.9): val 0.854 (one read-out for all: 0.850)
+chosen on val: sit read-out, threshold tree@0.6|tree@0.9
+val ARI: normal sets 0.931, tricky touching sets 0.778
+
+== PRT 2-D model B TEST: 143 two-D sets (0.01s per set): ARI 0.708; groups found = true number on 28% of sets (too few 38%, too many 34%)
+PRT2D B_sealb_s1 DONE
+switched off/on: ['nodens', 'nodir', 'noedge', 'nosit']
+PRT 2-D model B: 2.08M weights, 96 detectors; practice data v1
+val: 300 made-up sets (151 tricky)
+val by read-out: tree@0.4: 0.832, tree@0.5: 0.845, tree@0.6: 0.850, tree@0.7: 0.843, tree@0.8: 0.831, tree@0.9: 0.804, sweep@0.4: 0.801, sweep@0.5: 0.813, sweep@0.6: 0.817, sweep@0.7: 0.810, sweep@0.8: 0.799, sweep@0.9: 0.776, drop@0: 0.837, dropsweep@0: 0.804, pairs@0.4: 0.828, pairs@0.5: 0.837, pairs@0.6: 0.849
+situation-chosen: normal -> ('tree', 0.6), tricky -> ('tree', 0.9): val 0.854 (one read-out for all: 0.850)
+chosen on val: sit read-out, threshold tree@0.6|tree@0.9
+val ARI: normal sets 0.931, tricky touching sets 0.778
+
+== PRT 2-D model B TEST_sealed: 30 two-D sets (0.01s per set): ARI 0.645; groups found = true number on 33% of sets (too few 27%, too many 40%)
+PRT2D B_sealb_s1 DONE
+switched off/on: ['nodens', 'nodir', 'noedge', 'nosit']
+PRT 2-D model B: 2.08M weights, 96 detectors; practice data v1
+val: 300 made-up sets (151 tricky)
+val by read-out: tree@0.4: 0.832, tree@0.5: 0.845, tree@0.6: 0.850, tree@0.7: 0.843, tree@0.8: 0.831, tree@0.9: 0.804, sweep@0.4: 0.801, sweep@0.5: 0.813, sweep@0.6: 0.817, sweep@0.7: 0.810, sweep@0.8: 0.799, sweep@0.9: 0.776, drop@0: 0.837, dropsweep@0: 0.804, pairs@0.4: 0.828, pairs@0.5: 0.837, pairs@0.6: 0.849
+situation-chosen: normal -> ('tree', 0.6), tricky -> ('tree', 0.9): val 0.854 (one read-out for all: 0.850)
+chosen on val: sit read-out, threshold tree@0.6|tree@0.9
+val ARI: normal sets 0.931, tricky touching sets 0.778
+
+== PRT 2-D model B TEST_sealedfull: 30 two-D sets (0.01s per set): ARI 0.638; groups found = true number on 20% of sets (too few 33%, too many 47%)
+PRT2D B_sealb_s1 DONE

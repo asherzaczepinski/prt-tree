@@ -1,0 +1,3 @@
+openml/isolet {'spectral': 0.472, 'hdbdbcv': 0.543, 'hdbbest': 0.543}
+openml/internet_firewall {'spectral': 0.172, 'hdbdbcv': 0.163, 'hdbbest': 0.494}
+RIVALS DONE classic 2 {'spectral': 0.322, 'hdbdbcv': 0.353, 'hdbbest': 0.519}
