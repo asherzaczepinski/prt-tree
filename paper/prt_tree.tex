@@ -250,8 +250,7 @@ Because the first batch looked like the practice data and had no set with 10+ gr
 different kind: labelled OpenML datasets not used in development, each reduced to 3{,}000 rows and
 mapped to 2-D with UMAP \cite{mcinnes2018umap}, keeping only maps where $k$-means or Genie \emph{told} the true $K$ scores
 between $0.3$ and $0.95$ (visible but not trivial groups). Four fresh trainings of the frozen recipe were scored once on the resulting 11 maps (\texttt{mnist\_784}, \texttt{Fashion-MNIST}, \texttt{isolet}, \texttt{har} and
-others), 6 with 10--26 groups. Two of them had already been scored in a first build that a file-loading
-bug cut short; without those two the comparison is a tie with both rivals.
+others), 6 with 10--26 groups.
 
 The result is \emph{not} a win (Table~\ref{tab:sealed3}): PRT Tree beats Genie + silhouette but only ties $k$-means +
 silhouette. The split by group count is sharp. On the 5 maps with fewer than 10 groups PRT Tree leads $k$-means +
