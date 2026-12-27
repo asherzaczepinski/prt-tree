@@ -8,7 +8,7 @@
 
 \title{\textbf{PRT Tree: Point-Relation Transformers for\\Clustering Without Knowing $K$}}
 \author{Asher Zaczepinski\thanks{Independent research. Implementation and experiments were carried out with the help of
-Claude (Anthropic). Results page: \url{https://prt-tree-verdict.vercel.app}.}}
+Claude (Anthropic). Code, data and models: \url{https://github.com/asherzaczepinski/prt-tree}.}}
 \date{December 2026}
 
 \begin{document}
@@ -24,8 +24,8 @@ fixed in advance, PRT Tree reaches a mean adjusted Rand index of $0.709$, agains
 ($+0.243$, 95\% CI $[+0.154,+0.333]$), $0.444$ for Genie with silhouette and $0.609$ for HDBSCAN
 ($+0.100$ $[+0.019,+0.183]$), and ties Genie given the true $K$. It also beats the learned clusterers TabClustPFN
 ($0.510$) and Cluster-PFN ($0.566$) and every other $K$-free method we tested. A second pre-registered test, on UMAP maps
-of 11 real datasets, locates its limit: PRT Tree leads clearly when there are fewer than 10 groups and trails $k$-means
-with silhouette when there are more.
+of 11 real datasets, locates its limit: there PRT Tree only ties $k$-means with silhouette overall, and trails it on the maps with 10 or
+more groups.
 \end{minipage}\end{center}\vspace{1.2em}}]
 
 \section{Introduction}
@@ -45,7 +45,7 @@ beats silhouette-based selection by about $0.25$ ARI, HDBSCAN by $0.10$, and the
 TabClustPFN and Cluster-PFN by $0.14$--$0.20$, and every other $K$-free method we tried (spectral, density peaks, mean shift,
 affinity propagation, OPTICS, Genie with seven validity indices).
 \item \textbf{A second sealed test that it did not pass}, on UMAP maps of real data, which measures its main weakness:
-sets with 10 or more groups. With large sets and anything beyond 2-D, this is where it fails.
+sets with 10 or more groups.
 \end{itemize}
 
 \section{Related work}
@@ -79,12 +79,14 @@ and every pair gets a probability of sharing a group. The partition, and with it
 \end{figure}
 \begin{figure*}[t]\centering
 \input{fig_sealed.tex}
-\caption{Four sealed sets: three of PRT Tree's largest gains and its worst loss (\texttt{dartboard1}); numbers are ARI. Colours are
+\caption{Four sealed sets: three large gains for PRT Tree and one loss (\texttt{dartboard1}); numbers are ARI. Colours are
 matched to the true groups; grey points are HDBSCAN noise. PRT Tree panels show one training; ARI is the four-training mean.}\label{fig:ex}
 \end{figure*}
 
-\textbf{Tokenizer.} The set is centred and rescaled so the median nearest-neighbour gap is 1. For each point we take its 16 nearest neighbours, express their offsets in units of the point's own gap, append
-the log ratio of that gap to the set's typical gap, and map these 33 numbers to a 128-d vector with a small MLP.
+Figure~\ref{fig:arch} shows the pipeline. \textbf{Tokenizer.} The set is centred and rescaled so that the typical
+distance from a point to its 16 nearest neighbours is 1. For each point we express the offsets to those 16 neighbours in
+units of the point's own neighbourhood size, append the log ratio of that size to the set's typical one, and map these 33
+numbers to a 128-d vector with a small MLP.
 
 \textbf{Point-words.} The vector is snapped to the nearest of 64 learned codes (cosine similarity in a factorised 16-d
 space, straight-through gradient, commitment loss, as in VQ-VAE \cite{vandenoord2017vqvae}). Unused codes are reset onto
@@ -94,8 +96,9 @@ situation (inside a blob, on a thin curve, at a border) in a small shared langua
 \textbf{Backbone.} The point tokens and 96 positionless \emph{group tokens} pass through 8 Llama-style blocks
 \cite{touvron2023llama} (RMSNorm, 8-head attention, SwiGLU, no biases). Position enters only through 2-D rotary
 embeddings \cite{su2021rope}: each head rotates queries and keys by angles proportional to $x$ and $y$ at four
-frequencies per axis, so attention between two points depends on their offset and nothing else. Removing the rotary
-positions costs $0.023$ ARI on development, a clear loss.
+frequencies per axis, so attention between two points depends on their offset and nothing else. Replacing the rotary
+positions with a distance-based attention penalty cost $0.023$ ARI on development (two trainings each, on an earlier
+version of the practice data).
 
 \textbf{Heads and losses.} A \emph{pair head} outputs, for every two points $i,j$, a probability $P_{ij}$ that they share
 a group, trained with balanced cross-entropy (same- and different-group pairs weigh equally). A \emph{group head}
@@ -103,25 +106,27 @@ assigns each point to a group token and scores which group tokens belong togethe
 with the same pair question asked through the tree and a purity loss. A BERT-style auxiliary loss hides 10\% of points
 and asks the model to name their point-word.
 
-\textbf{Practice data.} Every training set is generated on the fly (about 770{,}000 per run, up to 260 points each):
+\textbf{Practice data.} Every training set is generated on the fly (about 850{,}000 per run, up to 260 points each):
 plain blobs (20\%), many tiny clusters (13\%), tiny clusters pressed together (17\%), shapes such as rings, moons,
 spirals and curves (15\%), touching pairs told apart only by density or direction (25\%) and overlapping clouds (10\%).
 No benchmark data is used in training.
 
 \textbf{Read-out.} We run average linkage on the distances $1-P_{ij}$. The cut is chosen \emph{per set}: among cut
 heights $t\in\{0.3,\dots,0.9\}$ we keep the partition whose silhouette, computed on the model's own distances
-$1-P_{ij}$ rather than on raw coordinates, is highest. A fixed cut at $0.6$ is the alternative; 300 synthetic validation
-sets choose between them per trained model. On larger sets the model sees 260
+$1-P_{ij}$ rather than on raw coordinates, is highest. Fixed cuts of the pair or tree distances ($0.4$--$0.9$) are the
+alternatives; 300 synthetic validation sets choose among them per trained model. On larger sets the model sees 260
 random points and every other point takes its nearest seen neighbour's group.
 
 \textbf{Training.} AdamW, learning rate $3\times10^{-4}$ with warm-up and cosine decay, 32 sets per step, bfloat16,
-100 minutes (about 24k steps) on one RTX 6000 Ada. Four independent trainings are averaged in every result.
+100 minutes (about 26.5k steps) on one RTX 6000 Ada. Four independent trainings are averaged in every result; the
+second sealed test used four fresh trainings of the same recipe on an RTX 4090 (about 24k steps).
 
 \textbf{What depends on 2-D.} Only two components see coordinates. The tokenizer reads each point's 16 neighbour
 offsets; in $d$ dimensions these become $16d$ numbers, so its cost grows linearly in $d$, and it can be made
 dimension-free by feeding neighbour distances and angles instead. The rotary embedding rotates queries and keys by angles
-proportional to $x$ and $y$; in $d$ dimensions it can be replaced by an attention bias computed from pairwise distances,
-or by rotary angles along a few learned projections. Everything after tokenization (the point-words, group tokens, pair
+proportional to $x$ and $y$; in $d$ dimensions the same rotations can be taken along a few
+learned projections of the coordinates, which keeps the mechanism intact (a plain distance penalty, the simpler option,
+cost $0.023$ in 2-D). Everything after tokenization (the point-words, group tokens, pair
 head, merge tree and per-set cut) operates on tokens and pair probabilities, never on coordinates, so it carries over
 unchanged, and attention costs $O(n^2)$ in the number of points whatever the dimension. The practice-data generator
 would need higher-dimensional curved and touching groups. This extension is untested: an earlier coordinate-free model
@@ -162,32 +167,32 @@ Genie + silhouette & 0.444 & $+0.266$ $[+0.177,+0.357]$ & 26--3 \\\bottomrule
 
 \textbf{Sealed test.} The gate was open (development: $0.718$ vs $0.668$ and $0.622$), and the win condition was met by
 a wide margin (Table~\ref{tab:sealed}). PRT Tree also beat HDBSCAN and every other rival, and matched Genie given the
-right answer for $K$. Several sets are near-duplicates (\texttt{donut1--3}, \texttt{smile1--3}, \texttt{zelnik1--6}), so we
+right answer for $K$ at this size. Several sets are near-duplicates (\texttt{donut1--3}, \texttt{smile1--3}, \texttt{zelnik1--6}), so we
 repeated the bootstrap resampling 21 shape \emph{families} instead of 30 sets. The intervals widen but stay above zero:
-$[+0.125,+0.341]$ against $k$-means + silhouette, $[+0.151,+0.361]$ against Genie + silhouette and
-$[+0.011,+0.194]$ against HDBSCAN.
+$[+0.125,+0.341]$ against $k$-means + silhouette, $[+0.149,+0.360]$ against Genie + silhouette and
+$[+0.010,+0.192]$ against HDBSCAN.
 
 \textbf{Where it wins and loses.} The gains concentrate on curved and nested groups, exactly where silhouette cuts
 wrongly: \texttt{banana} ($1.00$ vs $0.25$), \texttt{smile3} ($0.88$ vs $0.21$), \texttt{donut2} ($0.70$ vs $0.04$),
-\texttt{mouse} ($0.93$ vs $0.55$) (Figure~\ref{fig:ex}). It loses to every rival on \texttt{dartboard1}, concentric rings
-of sparse dots, and on \texttt{curves1}; no method solves \texttt{circle}.
+\texttt{mouse} ($0.93$ vs $0.55$) (Figure~\ref{fig:ex}). It loses to HDBSCAN and every silhouette method on \texttt{dartboard1},
+concentric rings of sparse dots, and on \texttt{curves1}; no method solves \texttt{circle}.
 
 \textbf{More points.} At up to 5{,}000 points, with PRT Tree still seeing 260, it keeps its lead over $k$-means +
 silhouette ($0.710$ vs $0.490$; $+0.220$ $[+0.139,+0.299]$) and Genie + silhouette ($+0.218$ $[+0.115,+0.322]$), but
-HDBSCAN, which benefits from denser data, rises to $0.795$ and passes it ($-0.085$ $[-0.204,+0.033]$, W--L 9--18).
+HDBSCAN, which benefits from denser data, rises to $0.795$ and passes it ($-0.085$ $[-0.204,+0.033]$, W--L 9--18); Genie given the true $K$ reaches $0.825$.
 
-\textbf{Development sets.} On the 143 sets that guided design choices (103 real benchmarks from \cite{gagolewski2022}
-plus 40 generated), PRT Tree scores $0.718$ against $0.668$ for $k$-means + silhouette ($+0.050$ $[+0.019,+0.080]$) and
-$0.585$ for HDBSCAN. On the 103 real sets alone the lead over $k$-means + silhouette shrinks to $+0.026$
-$[-0.011,+0.064]$, because on the 15 sets with 10 or more groups PRT Tree trails it ($0.758$ vs $0.814$), merging
+\textbf{Development sets.} On the 143 sets that guided design choices (103 published benchmarks from the collections of Gagolewski \cite{gagolewski2022} and
+Barton \cite{barton2015}, plus 40 generated), PRT Tree scores $0.718$ against $0.668$ for $k$-means + silhouette ($+0.050$ $[+0.019,+0.080]$) and
+$0.585$ for HDBSCAN. On the 103 published sets alone the lead over $k$-means + silhouette shrinks to $+0.026$
+$[-0.011,+0.064]$, because on the 15 sets with 10 or more groups PRT Tree scores lower ($0.758$ vs $0.814$; $-0.057$ $[-0.136,+0.025]$), merging
 neighbouring groups.
 
 
 \subsection{Head-to-head with learned and tuned rivals}\label{sec:h2h}
 \begin{table}[t]\centering\small\setlength{\tabcolsep}{2pt}
-\footnotesize\caption{The 30 sealed sets against the published learned clusterers that infer $K$ and two stronger
-classic methods, run afterwards on identical points with PRT Tree's labels unchanged. HDBSCAN (DBCV): minimum size chosen per set by DBCV. $^\dagger$Variant chosen on the 143
-development sets: spectral = self-tuning local scaling (neighbour 14), $K$ by eigengap; Genie + silhouette with $K\le20$.}\label{tab:h2h}
+\footnotesize\caption{The 30 sealed sets against the published learned clusterers that infer $K$ and other $K$-free
+methods, run afterwards on identical points with PRT Tree's labels unchanged. HDBSCAN (DBCV): minimum size chosen per set by DBCV. $^\dagger$Variant chosen on the 143
+development sets: spectral = self-tuning local scaling (neighbour 14), $K$ by eigengap; Genie + silhouette with $K\le20$. W--L ignores differences below $0.01$.}\label{tab:h2h}
 \begin{tabular}{lccc}\toprule
 Method (not told $K$) & ARI & PRT minus [95\% CI] & W--L \\\midrule
 \textbf{PRT Tree} & \textbf{0.709} & & \\
@@ -226,7 +231,7 @@ when resampling families (lowest bound $+0.070$, against Genie + silhouette), an
 \subsection{A second sealed test: UMAP maps of real data}\label{sec:sealed3}
 \begin{table}[t]\centering\small\setlength{\tabcolsep}{2pt}
 \footnotesize\caption{Second sealed test: 2-D UMAP maps of 11 labelled OpenML datasets, 260 points, scored once, same
-frozen models and rule. Not a win: the interval against $k$-means + silhouette crosses zero.}\label{tab:sealed3}
+frozen recipe and rule. Not a win: the interval against $k$-means + silhouette crosses zero.}\label{tab:sealed3}
 \begin{tabular}{lccc}\toprule
 Method & ARI & PRT minus [95\% CI] & W--L \\\midrule
 \textbf{PRT Tree (ours)} & \textbf{0.386} & & \\
@@ -244,14 +249,16 @@ Genie, \emph{told true $K$} & 0.543 & $-0.157$ $[-0.204,-0.112]$ & 0--11 \\\bott
 Because the first batch looked like the practice data and had no set with 10+ groups, we pre-registered a second one of a
 different kind: labelled OpenML datasets not used in development, each reduced to 3{,}000 rows and
 mapped to 2-D with UMAP \cite{mcinnes2018umap}, keeping only maps where $k$-means or Genie \emph{told} the true $K$ scores
-between $0.3$ and $0.95$ (visible but not trivial groups). The same four trained models were scored once on the resulting 11 maps (\texttt{mnist\_784}, \texttt{Fashion-MNIST}, \texttt{isolet}, \texttt{har} and
-others), 6 with 10--26 groups.
+between $0.3$ and $0.95$ (visible but not trivial groups). Four fresh trainings of the frozen recipe were scored once on the resulting 11 maps (\texttt{mnist\_784}, \texttt{Fashion-MNIST}, \texttt{isolet}, \texttt{har} and
+others), 6 with 10--26 groups. Two of them had already been scored in a first build that a file-loading
+bug cut short; without those two the comparison is a tie with both rivals.
 
 The result is \emph{not} a win (Table~\ref{tab:sealed3}): PRT Tree beats Genie + silhouette but only ties $k$-means +
 silhouette. The split by group count is sharp. On the 5 maps with fewer than 10 groups PRT Tree leads $k$-means +
-silhouette $0.423$ to $0.267$ ($+0.156$ $[+0.006,+0.373]$); on the 6 with 10 or more it trails $0.355$ to $0.448$
-($-0.093$ $[-0.145,-0.037]$, 1--5), and also trails HDBSCAN, the Gaussian mixture and spectral clustering there. At 3{,}000 points it trails $k$-means +
-silhouette ($-0.059$ $[-0.183,+0.088]$) but beats HDBSCAN ($+0.151$ $[+0.035,+0.278]$). Every method is far below Genie
+silhouette $0.423$ to $0.267$ ($+0.156$ $[+0.006,+0.373]$), though $k$-means restricted to $K\le10$ ($0.449$) and
+TabClustPFN ($0.490$) score higher there; on the 6 with 10 or more it trails $0.355$ to $0.448$
+($-0.093$ $[-0.145,-0.037]$, 1--5), and also trails HDBSCAN, the Gaussian mixture and spectral clustering there. At 3{,}000 points it is level with $k$-means +
+silhouette ($-0.059$ $[-0.183,+0.088]$) and beats HDBSCAN ($+0.151$ $[+0.035,+0.278]$). Every method is far below Genie
 told $K$ ($0.543$), so these maps are hard for all of them, and TabClustPFN, trained on tabular data, ties PRT Tree here, as do eigengap spectral clustering ($0.427$) and affinity propagation ($0.416$).
 
 \section{How we got here}\label{sec:history}
@@ -261,13 +268,15 @@ problem to 2-D where positions can be seen. Letting each point attend only to it
 ($0.54$ ARI on development); all-pairs attention steered by hand-designed pair geometry, with a learned merge tree, reached
 $0.70$ and passed an earlier, separate sealed test on 32 other benchmark sets ($+0.21$ ARI over silhouette). Replacing the
 hand-designed geometry with learned point-words and rotary positions gave PRT Tree. Its main development weakness,
-too few groups on crowded sets, was narrowed by choosing the merge cut per set ($+0.038$ on sets with 10+ groups). Ideas that did \emph{not} help: a group-to-group second stage, a head that counts groups, masked
-self-supervised pre-training (which hurt), and evolving the practice data toward the model's mistakes.
+too few groups on crowded sets, was narrowed by choosing the merge cut per set ($+0.038$ on sets with 10+ groups). Ideas that did \emph{not} help enough to adopt: a group-to-group second stage, a head that counts groups,
+fill-in-the-hole pre-training without labels (which hurt), evolving the practice data toward the model's mistakes, and a
+practice mix in which half the sets have 8--50 groups, which lifted the development sets with 10+ groups to $0.749$
+(still below $0.814$ for $k$-means + silhouette) without raising the overall score.
 
 \section{Limitations}\label{sec:lim}
 \begin{itemize}
 \item \textbf{Many groups.} On real-data maps with 10 or more groups PRT Tree trails $k$-means + silhouette
-(Section~\ref{sec:sealed3}), as on development, because its practice data rarely has more than a handful of large groups.
+(Section~\ref{sec:sealed3}), as on development; adding many-group practice sets narrowed but did not close the gap.
 Every method is far from Genie given the true $K$ on these maps, so the gap is between imperfect methods.
 \item \textbf{260 points, 2-D only.} HDBSCAN wins on large shape sets, and real data is usually high-dimensional.
 \item \textbf{Small tests.} 30 sets (21 families) and 11 maps.
@@ -275,8 +284,9 @@ Every method is far from Genie given the true $K$ on these maps, so the gap is b
 
 \section{Future work}
 \begin{itemize}
-\item \textbf{Many groups first.} The second sealed test points here: practice sets with 10--30 groups, crowded
-and of unequal size, plus a read-out that resists merging neighbours; then a fresh sealed batch of real-data maps.
+\item \textbf{Many groups first.} The second sealed test points here. More many-group practice data helped only
+partly, so the read-out, which tends to merge neighbouring groups, is the next suspect; then a fresh sealed batch of
+real-data maps.
 \item \textbf{More points.} Train on sets of 1{,}000--2{,}000 points, or combine answers from several 260-point samples,
 to close the gap with HDBSCAN on large sets.
 \item \textbf{Beyond 2-D.} Swap the 2-D tokenizer and rotary positions for the dimension-free versions sketched in
@@ -291,21 +301,21 @@ We presented PRT Tree, a point transformer that learns from synthetic data alone
 together with its number of groups in a single pass. Under rules fixed in advance and a single scoring, it beat
 silhouette-based selection by about $0.25$ ARI and HDBSCAN by $0.10$ on 30 held-out shape benchmarks, outperformed the
 two published learned clusterers and every other $K$-free method we tried, and matched a method given the true number of
-groups. A second sealed test on maps of real data marks the boundary of this result: the advantage holds with few groups
-and reverses with ten or more. Closing that gap needs more of the same, not a new design: practice
-sets with more groups and more points, and, for data beyond 2-D, two swaps: the tokenizer reads each point's distances
-and angles to its neighbours instead of its 2-D offsets, and the rotary positions give way to an attention bias computed
-from pairwise distances. Both quantities exist in any dimension, and the rest of the network, which works only on tokens
-and pairs, stays as it is.
+groups at this size. A second sealed test on maps of real data marks the boundary of this result: there PRT Tree
+only ties the best classic methods, and falls behind them when a map has ten or more groups. The architecture itself
+need not change to go further. More points and more groups are a matter of practice data and read-out, and data beyond
+2-D needs only two swaps: the tokenizer reads each point's distances and angles to its neighbours instead of its 2-D
+offsets, and the rotary angles are taken along learned projections of the coordinates. Everything else works on tokens
+and pairs and stays as it is.
 
 \small
 \begin{thebibliography}{99}\setlength{\itemsep}{0pt}
+\bibitem{tabk2026} M.~Bakhtyari, B.~Mazoure, R.~C.~de~Amorim, G.~Rabusseau, V.~Makarenkov. TabK: amortized Bayesian estimation of the number of clusters in tabular data. arXiv:2611.28335, 2026.
 \bibitem{barton2015} T.~Barton. Clustering benchmarks (\texttt{deric/clustering-benchmark}). GitHub, 2015.
 \bibitem{bhaskaran2025clusterpfn} P.~Bhaskaran, T.~Viering. Transformers can do Bayesian clustering. arXiv:2510.24318, 2025.
 \bibitem{calinski1974} T.~Cali\'nski, J.~Harabasz. A dendrite method for cluster analysis. \emph{Commun.\ Stat.} 3(1), 1974.
 \bibitem{campello2013hdbscan} R.~J.~G.~B.~Campello, D.~Moulavi, J.~Sander. Density-based clustering based on hierarchical density estimates. \emph{PAKDD}, 2013.
 \bibitem{coward2020abc} S.~Coward et al. Attention-based clustering: learning a kernel from context. arXiv:2010.01040, 2020.
-\bibitem{conundrum2026} The cluster count conundrum: a systematic benchmark and best practices guide for determining the number of clusters. arXiv:2612.30845, 2026.
 \bibitem{davies1979} D.~L.~Davies, D.~W.~Bouldin. A cluster separation measure. \emph{IEEE TPAMI} 1(2), 1979.
 \bibitem{ester1996dbscan} M.~Ester, H.-P.~Kriegel, J.~Sander, X.~Xu. A density-based algorithm for discovering clusters in large spatial databases with noise. \emph{KDD}, 1996.
 \bibitem{franti2018} P.~Fr\"anti, S.~Sieranoja. K-means properties on six clustering benchmark datasets. \emph{Applied Intelligence} 48, 2018.
@@ -316,18 +326,18 @@ and pairs, stays as it is.
 \bibitem{lange2004} T.~Lange, V.~Roth, M.~L.~Braun, J.~M.~Buhmann. Stability-based validation of clustering solutions. \emph{Neural Computation} 16(6), 2004.
 \bibitem{lee2019dac} J.~Lee, Y.~Lee, Y.~W.~Teh. Deep amortized clustering. arXiv:1909.13433, 2019.
 \bibitem{lee2019set} J.~Lee, Y.~Lee, J.~Kim, A.~Kosiorek, S.~Choi, Y.~W.~Teh. Set Transformer. \emph{ICML}, 2019.
-\bibitem{pakman2020ncp} A.~Pakman, Y.~Wang, C.~Mitelut, J.~Lee, L.~Paninski. Neural clustering processes. \emph{ICML}, 2020.
-\bibitem{pelleg2000xmeans} D.~Pelleg, A.~Moore. X-means: extending $k$-means with efficient estimation of the number of clusters. \emph{ICML}, 2000.
-\bibitem{rousseeuw1987} P.~J.~Rousseeuw. Silhouettes: a graphical aid to the interpretation and validation of cluster analysis. \emph{J.\ Comput.\ Appl.\ Math.} 20, 1987.
-\bibitem{rodriguez2014dpc} A.~Rodriguez, A.~Laio. Clustering by fast search and find of density peaks. \emph{Science} 344(6191), 2014.
-\bibitem{schubert2019elki} E.~Schubert, A.~Zimek. ELKI: a large open-source library for data analysis. arXiv:1902.03616, 2019.
-\bibitem{su2021rope} J.~Su, Y.~Lu, S.~Pan, A.~Murtadha, B.~Wen, Y.~Liu. RoFormer: enhanced transformer with rotary position embedding. arXiv:2104.09864, 2021.
-\bibitem{tabk2026} TabK: amortized Bayesian estimation of the number of clusters in tabular data. arXiv:2611.28335, 2026.
-\bibitem{touvron2023llama} H.~Touvron et al. LLaMA: open and efficient foundation language models. arXiv:2302.13971, 2023.
-\bibitem{vandenoord2017vqvae} A.~van den Oord, O.~Vinyals, K.~Kavukcuoglu. Neural discrete representation learning. \emph{NeurIPS}, 2017.
-\bibitem{zelnik2004} L.~Zelnik-Manor, P.~Perona. Self-tuning spectral clustering. \emph{NIPS}, 2004.
+\bibitem{conundrum2026} C.~Leiber, A.~Patron, S.~Thejaswi, I.~Kumpulainen, H.~Mannila, K.~Puolam\"aki. The cluster count conundrum: a systematic benchmark and best practices guide for determining the number of clusters. arXiv:2612.30845, 2026.
 \bibitem{mcinnes2018umap} L.~McInnes, J.~Healy, J.~Melville. UMAP: Uniform manifold approximation and projection for dimension reduction. arXiv:1802.03426, 2018.
 \bibitem{moulavi2014dbcv} D.~Moulavi, P.~A.~Jaskowiak, R.~J.~G.~B.~Campello, A.~Zimek, J.~Sander. Density-based clustering validation. \emph{SDM}, 2014.
+\bibitem{vandenoord2017vqvae} A.~van den Oord, O.~Vinyals, K.~Kavukcuoglu. Neural discrete representation learning. \emph{NeurIPS}, 2017.
+\bibitem{pakman2020ncp} A.~Pakman, Y.~Wang, C.~Mitelut, J.~Lee, L.~Paninski. Neural clustering processes. \emph{ICML}, 2020.
+\bibitem{pelleg2000xmeans} D.~Pelleg, A.~Moore. X-means: extending $k$-means with efficient estimation of the number of clusters. \emph{ICML}, 2000.
+\bibitem{rodriguez2014dpc} A.~Rodriguez, A.~Laio. Clustering by fast search and find of density peaks. \emph{Science} 344(6191), 2014.
+\bibitem{rousseeuw1987} P.~J.~Rousseeuw. Silhouettes: a graphical aid to the interpretation and validation of cluster analysis. \emph{J.\ Comput.\ Appl.\ Math.} 20, 1987.
+\bibitem{schubert2019elki} E.~Schubert, A.~Zimek. ELKI: a large open-source library for data analysis. arXiv:1902.03616, 2019.
+\bibitem{su2021rope} J.~Su, Y.~Lu, S.~Pan, A.~Murtadha, B.~Wen, Y.~Liu. RoFormer: enhanced transformer with rotary position embedding. arXiv:2104.09864, 2021.
+\bibitem{touvron2023llama} H.~Touvron et al. LLaMA: open and efficient foundation language models. arXiv:2302.13971, 2023.
+\bibitem{zelnik2004} L.~Zelnik-Manor, P.~Perona. Self-tuning spectral clustering. \emph{NIPS}, 2004.
 \bibitem{zhao2026tabclustpfn} T.~Zhao, G.~Wang, Y.~S.~Tan, Q.~Zhang. TabClustPFN: a prior-fitted network for tabular data clustering. arXiv:2601.21656, 2026.
 \end{thebibliography}
 \end{document}
