@@ -170,7 +170,10 @@ a wide margin (Table~\ref{tab:sealed}). PRT Tree also beat HDBSCAN and every oth
 right answer for $K$ at this size. Several sets are near-duplicates (\texttt{donut1--3}, \texttt{smile1--3}, \texttt{zelnik1--6}), so we
 repeated the bootstrap resampling 21 shape \emph{families} instead of 30 sets. The intervals widen but stay above zero:
 $[+0.125,+0.341]$ against $k$-means + silhouette, $[+0.149,+0.360]$ against Genie + silhouette and
-$[+0.010,+0.192]$ against HDBSCAN.
+$[+0.010,+0.192]$ against HDBSCAN. Six sealed sets have relatives among the development sets (other members of the
+\texttt{zelnik}, \texttt{cure} and \texttt{complex} series); without them the lead is essentially unchanged ($+0.230$
+$[+0.129,+0.336]$ against $k$-means + silhouette, $+0.242$ $[+0.137,+0.352]$ against Genie + silhouette,
+$+0.102$ $[+0.003,+0.197]$ against HDBSCAN).
 
 \textbf{Where it wins and loses.} The gains concentrate on curved and nested groups, exactly where silhouette cuts
 wrongly: \texttt{banana} ($1.00$ vs $0.25$), \texttt{smile3} ($0.88$ vs $0.21$), \texttt{donut2} ($0.70$ vs $0.04$),
