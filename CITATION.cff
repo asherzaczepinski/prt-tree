@@ -1,0 +1,15 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "PRT Tree: Point-Relation Transformers for Clustering Without Knowing K"
+authors:
+  - family-names: Zaczepinski
+    given-names: Asher
+version: 1.0.0
+date-released: 2026-12-27
+license: MIT
+repository-code: "https://github.com/asherzaczepinski/prt-tree"
+keywords:
+  - clustering
+  - transformers
+  - number of clusters
+  - amortized inference
