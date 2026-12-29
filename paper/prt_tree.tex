@@ -129,14 +129,10 @@ learned projections of the coordinates, which keeps the mechanism intact (a plai
 cost $0.023$ in 2-D). Everything after tokenization (the point-words, group tokens, pair
 head, merge tree and per-set cut) operates on tokens and pair probabilities, never on coordinates, so it carries over
 unchanged, and attention costs $O(n^2)$ in the number of points whatever the dimension. The practice-data generator
-would need higher-dimensional curved and touching groups. An earlier coordinate-free model that read only pairwise
-relations worked in any dimension but only tied silhouette selection (Section~\ref{sec:history}), so the positional signal
-matters and must be replaced, not dropped. Follow-up work (in preparation) has since tested this extension on development
-data and found the two swaps alone are not enough: with one rotary frequency per projection, positions alias and the
-model learns to ignore them on low-dimensional data. Rotary angles at two scales, positions taken from the neighbour
-graph, attention across features and higher-dimensional practice data were also needed. With them the extended model
-reaches $0.524$ ARI on 16 real multi-dimensional development sets, against $0.363$ for $k$-means with silhouette; it has
-not yet faced a sealed test.
+would need higher-dimensional curved and touching groups. This extension is untested here, and these swaps are a starting
+point rather than a guarantee: an earlier coordinate-free model
+that read only pairwise relations worked in any dimension but only tied silhouette selection (Section~\ref{sec:history}),
+so the positional signal matters and must be replaced, not dropped.
 
 \section{Evaluation protocol}\label{sec:proto}
 \textbf{Sealed sets.} Before building the test batch we wrote down its sources, exclusions, the frozen model and the
@@ -276,8 +272,8 @@ problem to 2-D where positions can be seen. Letting each point attend only to it
 $0.70$ and passed an earlier, separate sealed test on 32 other benchmark sets ($+0.21$ ARI over silhouette). Replacing the
 hand-designed geometry with learned point-words and rotary positions gave PRT Tree. Its main development weakness,
 too few groups on crowded sets, was narrowed by choosing the merge cut per set ($+0.038$ on sets with 10+ groups). Ideas that did \emph{not} help enough to adopt: a group-to-group second stage, a head that counts groups,
-fill-in-the-hole pre-training without labels (which hurt), evolving the practice data toward the model's mistakes,
-learned or finely swept choices of the cut, Markov clustering on the pair scores, and a practice mix in which half the sets have 8--50 groups, which lifted the development sets with 10+ groups to $0.749$
+fill-in-the-hole pre-training without labels (which hurt), evolving the practice data toward the model's mistakes, and a
+practice mix in which half the sets have 8--50 groups, which lifted the development sets with 10+ groups to $0.749$
 (still below $0.814$ for $k$-means + silhouette) without raising the overall score.
 
 \section{Limitations}\label{sec:lim}
@@ -292,13 +288,13 @@ Every method is far from Genie given the true $K$ on these maps, so the gap is b
 \section{Future work}
 \begin{itemize}
 \item \textbf{Many groups first.} The second sealed test points here. More many-group practice data helped only
-partly, and the read-out is not the main limit: on development, cutting each set's merge tree at its best level, chosen
-with the labels, adds only about $0.04$ ARI, and cut choices learned from practice data did not beat the per-set
-silhouette cut. The pair scores are the next target; then a fresh sealed batch of real-data maps.
+partly, so the read-out, which tends to merge neighbouring groups, and the pair scores it is built on are the next
+suspects; then a fresh sealed batch of real-data maps.
 \item \textbf{More points.} Train on sets of 1{,}000--2{,}000 points, or combine answers from several 260-point samples,
 to close the gap with HDBSCAN on large sets.
-\item \textbf{Beyond 2-D.} Finish the multi-dimensional extension outlined in Section~\ref{sec:method} and give it
-a sealed test on embeddings and tabular data directly, without the UMAP step that the second test relied on.
+\item \textbf{Beyond 2-D.} Swap the 2-D tokenizer and rotary positions for the dimension-free versions sketched in
+Section~\ref{sec:method}, keep the rest of the network, and test on embeddings and tabular data directly, without the
+UMAP step that the second test relied on.
 \item \textbf{Noise.} Let the model mark points that belong to no group, as density methods do.
 \item \textbf{Interpreting point-words.} Check what each of the 64 learned codes represents (curve, edge, dense core).
 \end{itemize}
@@ -309,10 +305,9 @@ together with its number of groups in a single pass. Under rules fixed in advanc
 silhouette-based selection by about $0.25$ ARI and HDBSCAN by $0.10$ on 30 held-out shape benchmarks, outperformed the
 two published learned clusterers and every other $K$-free method we tried, and matched a method given the true number of
 groups at this size. A second sealed test on maps of real data marks the boundary of this result: there PRT Tree
-only ties the best classic methods, and falls behind them when a map has ten or more groups. The per-set cut is already
-close to the best cut of its tree, so further gains must come from better pair scores. Going beyond 2-D keeps the
-point-words, pair head and merge tree, but needs more than a new tokenizer: the positional encoding must work at
-several scales.
+only ties the best classic methods, and falls behind them when a map has ten or more groups. Going further means more
+points, more groups and more dimensions; Section~\ref{sec:method} sketches how the tokenizer and rotary positions could
+be adapted beyond 2-D, while the point-words, pair head and merge tree work on tokens and pairs and need not change.
 
 \small
 \begin{thebibliography}{99}\setlength{\itemsep}{0pt}
