@@ -8,7 +8,7 @@
 
 \title{\textbf{PRT-ND: Clustering Multi-Dimensional Data Without Knowing $K$,\\and a Rotary-Position Pitfall in Low Dimensions}}
 \author{Asher Zaczepinski\thanks{Independent research. Implementation and experiments were carried out with the help of
-Claude (Anthropic). \textbf{Preliminary technical report (Dec 28, 2026):} all numbers are on development sets; the pre-registered
+Claude (Anthropic). \textbf{Preliminary technical report (Dec 29, 2026):} all numbers are on development sets; the pre-registered
 sealed test has not been run, and results may change. Every experiment's rules were written down before it ran. The development sets
 are public \cite{gagolewski2022}; code and models will be released with the final version. Companion to \cite{prt2026}.}}
 \date{Preliminary technical report, December 2026}
@@ -26,8 +26,10 @@ phase. With three informative axes the aliasing is common, so the network learns
 which hid the bug in high dimensions. Giving each axis a short and a long wavelength fixes it (0.474 ARI on 16 real multi-dimensional development sets); adding
 positions from the neighbour graph, image-like practice data and attention across features raises this to 0.524 (four trainings),
 against 0.363 for $k$-means with silhouette ($+0.160$, 95\% CI $[+0.059,+0.283]$) and 0.300 for UMAP followed by HDBSCAN ($+0.224$
-$[+0.076,+0.400]$), tying Genie told the true $K$ (0.510). These are development
-results; a sealed test is pending.
+$[+0.076,+0.400]$), tying Genie told the true $K$ (0.510). Follow-up tests locate the remaining error: on images the merge
+tree holds far better groupings than the cut picks, flat 2-D views cannot replace multi-dimensional attention (0.382 at best)
+but are complementary to it, and better point descriptions (image-network features) lift PRT-ND on images by 0.12 but lift
+simple rivals more. These are development results; a sealed test is pending.
 \end{minipage}\end{center}\vspace{1.2em}}]
 
 \section{Introduction}
@@ -123,24 +125,24 @@ Genie told the true $K$ is a ceiling. Each version: two trainings of 100 minutes
 \begin{table}[t]\centering\footnotesize
 \caption{Real multi-dimensional development sets (16), mean ARI. Rule fixed in advance: beat $k$-means + silhouette and
 UMAP + HDBSCAN with the 95\% CI above 0.}\label{tab:res}
-\begin{tabular}{@{}lccc@{}}\toprule
+\setlength{\tabcolsep}{2.5pt}\begin{tabular}{@{}lccc@{}}\toprule
 Model & Real & \texttt{hepta}/\texttt{tetra} & Generated \\\midrule
 v1: generator v1 & 0.263 & 0.11 / 0.01 & 0.811 \\
 v2: generator v2 & 0.297 & 0.11 / 0.01 & 0.661 \\
 v2 + 50\% real puzzles$^\dagger$ & 0.271 & 0.11 / 0.01 & 0.644 \\
-v3: + input fixes, more low-$d$ & 0.315 & 0.30 / 0.15 & 0.737 \\
+v3: input fixes, more low-$d$ & 0.315 & 0.30 / 0.15 & 0.737 \\
 v4: two frequencies, 4 axes$^\ddagger$ & 0.474 & 1.00 / 1.00 & 0.808 \\
 v5: two frequencies, 8 axes & 0.446 & 1.00 / 0.99 & 0.826 \\
-v6: graph positions + image-like data & 0.510 & 0.85 / 0.74 & 0.765 \\
-v7: v6 + attention across features$^\ddagger$ & 0.516 & \textbf{1.00 / 0.79} & 0.806 \\
+v6: graph pos.\ + image-like data & 0.510 & 0.85 / 0.74 & 0.765 \\
+v7: v6 + feature attention$^\ddagger$ & 0.516 & \textbf{1.00 / 0.79} & 0.806 \\
 \textbf{v9: v7 with 8 graph axes}$^\ddagger$ & \textbf{0.524} & \textbf{1.00 / 1.00} & 0.803 \\
-v8: v7 with PCA + graph positions & 0.494 & 1.00 / 1.00 & 0.791 \\\midrule
+v8: v7, PCA + graph positions & 0.494 & 1.00 / 1.00 & 0.791 \\\midrule
 $k$-means + silhouette & 0.363 & 1.00 / 1.00 & 0.761 \\
 GMM + BIC & 0.402 & & 0.611 \\
 UMAP + HDBSCAN & 0.300 & 0.94 / 0.81 & 0.689 \\
 2-D PRT Tree on UMAP map & 0.424 & 0.98 / 0.98 & 0.708 \\
 Genie, \emph{told} $K$ (ceiling) & 0.510 & & 0.806 \\\bottomrule
-\multicolumn{4}{@{}l@{}}{\scriptsize $^\dagger$image-embedding class subsets (5 datasets never used in tests); half the steps.}\\
+\multicolumn{4}{@{}p{\columnwidth}@{}}{\scriptsize $^\dagger$image-embedding class subsets (5 datasets never used in tests); half the steps.}\\
 \multicolumn{4}{@{}l@{}}{\scriptsize $^\ddagger$mean of four trainings (v4, v7, v9); all other PRT-ND rows two.}
 \end{tabular}\end{table}
 
@@ -161,12 +163,72 @@ principal and graph axes (v8) gave back the MNIST gain. Using eight graph axes i
 on real sets, a tie with v7 ($+0.008$ $[-0.022,+0.042]$), with 1.00 on the 3-D sets and 0.43 on UCI but lower MNIST (0.24); it beats
 every rival with the CI above 0, including GMM + BIC ($+0.121$ $[+0.004,+0.261]$) and, at the boundary, the 2-D model on UMAP maps
 ($+0.100$ $[+0.000,+0.217]$). More image-like puzzles (60\%), a larger feature-attention module and real image-embedding puzzles did
-not improve MNIST, which stays at 0.23--0.28 with large differences between trainings; a perfect cut would add only about $+0.06$
-there, so the remaining MNIST error is in the pair scores.
+not improve MNIST, which stays at 0.23--0.28 with large differences between trainings. Part of that error is in the cut, not the
+pair scores: on \texttt{digits10k}, v9's own cut finds 2--8 groups (mean ARI about 0.15 over four trainings), while the same tree
+cut at exactly 10 groups scores 0.31 (more than Genie told $K$, 0.20) and at its best level 0.35--0.42 (Section~\ref{sec:follow}).
 
 \textbf{Without the 3-D sets.} Practice puzzles resembling \texttt{hepta} were added after it failed, so those sets flatter us.
 On the other 12 (UCI and MNIST), version~4 scores 0.349 against 0.262 for $k$-means + silhouette ($+0.087$ $[+0.023,+0.156]$,
 10--2), still above, but only ties the 2-D model on UMAP maps (0.336).
+
+\section{Follow-up tests}\label{sec:follow}
+Each rule below was written down before its run; all numbers are on the same development sets (Table~\ref{tab:follow}).
+
+\begin{table}[t]\centering\footnotesize
+\caption{Follow-up tests on the 16 real development sets, mean ARI (four trainings each).}\label{tab:follow}
+\begin{tabular}{@{}lcccc@{}}\toprule
+Variant & Real & MNIST & 3-D & UCI \\\midrule
+v9 (reference) & \textbf{0.524} & 0.24 & \textbf{1.00} & \textbf{0.43} \\\midrule
+\multicolumn{5}{@{}l}{\emph{2-D PRT Tree on flat views, pair scores averaged}}\\
+\quad 10 random feature pairs & 0.328 & 0.00 & 0.71 & 0.30 \\
+\quad 10 random projections & 0.317 & 0.00 & 0.74 & 0.27 \\
+\quad principal pairs + projections & 0.382 & 0.00 & 0.73 & 0.40 \\
+\quad UMAP map alone & 0.435 & 0.35 & 0.74 & 0.33 \\\midrule
+\multicolumn{5}{@{}l}{\emph{v9 pair scores mixed with the UMAP view's}}\\
+\quad 50\% each (pre-registered) & 0.497 & 0.33 & 0.85 & 0.41 \\
+\quad 75\% v9$^*$ & 0.530 & \textbf{0.35} & 0.92 & 0.43 \\\bottomrule
+\multicolumn{5}{@{}l@{}}{\scriptsize $^*$not fixed in advance; reported, not adopted.}
+\end{tabular}\end{table}
+
+\textbf{Flat views instead of all dimensions.} Could the 2-D model, which needs no new training, cluster multi-dimensional data
+by looking at many flat views (pairs of features, pairs of principal directions, random projections, the UMAP map) and combining
+its pair scores? Averaged over about 30 views per set it reaches 0.382 at best. It fails exactly where groups only separate in
+several dimensions at once: two linked rings (0.37) and a ball inside a shell (0.55), against 1.00 for v9; on MNIST every flat
+view merges everything into one group. Even an oracle choosing the best kind of view per set reaches only 0.496, so a learned
+combiner over view \emph{verdicts} cannot beat v9. The views are complementary, though: taking the better of v9 and the views
+per set would give 0.571. Combining per-view \emph{features} with attention across views, rather than averaging verdicts, is untested.
+
+\textbf{A UMAP hint.} Mixing v9's pair scores with the 2-D model's scores on the UMAP map, the pre-registered 50/50 mix scores
+0.497 and fails. A 75/25 mix ties v9 (0.530, $+0.007$) and lifts MNIST from 0.24 to 0.35, but the map merges the interlocking
+3-D shapes (0.92). The UMAP view carries information about MNIST that v9 misses, but it has to be used selectively.
+
+\textbf{Where to stop merging.} On PRT Tree's 2-D development sets, choosing the best level of each set's merge tree with the
+labels (an oracle) adds only $+0.037$ ARI over the per-set silhouette cut, and cut pickers trained on practice data (over 15
+candidate cuts, over every merge level, and over finely swept settings) all score $0.006$--$0.016$ \emph{below} it; Markov
+clustering on the pair scores scores $0.071$ below. On images the picture differs: v9's MNIST trees hold groupings worth 0.31 at
+the true $K$ and about 0.40 at their best level, against about 0.12 chosen. We therefore compared six stop rules for PRT-ND, all
+label-free at use and chosen on 300 held-out practice puzzles: silhouette over 7 heights (today), silhouette over every level,
+the partition most consistent with the model's own pair probabilities, modularity, the largest merge-height gap, and a \emph{local
+learned} rule that decides each merge separately from features of the two groups involved (trained on practice puzzles only, applied
+top-down so each branch stops on its own). Silhouette over every level won on practice (0.847 vs 0.846) and ties today's rule on
+the real sets (0.521 both). The local rule lifts MNIST from 0.24 to 0.31 and solves both interlocking 3-D shapes, but splits
+tables too finely (UCI 0.38 vs 0.42; real 0.513), so no rule was adopted. A stop rule that knows when \emph{not} to split remains open.
+
+\textbf{Better descriptions of each point.} PRT-ND reads raw features. On the four image sets we replaced pixels with features from an
+ImageNet-trained ResNet-18 (never trained on these sets) and, separately, from a small network we trained only on procedurally drawn
+images (fractals and pen strokes, no real data), keeping the same 260 images and running every rival on the same features (four
+trainings each). With ImageNet features PRT-ND rises from 0.235 to 0.356, but GMM + BIC (0.408), Genie told $K$ (0.400), $k$-means
+with silhouette (0.393) and the 2-D model on UMAP maps (0.383) rise further. With the synthetic-only network PRT-ND reaches 0.280:
+its best digit scores so far (0.32 and 0.44 against 0.11 and 0.18 on pixels) but worse clothing scores (0.16 and 0.20 against 0.39
+and 0.24), since stroke-trained features do not describe garments; GMM (0.319) is again ahead and the others behind.
+
+\textbf{Evolving the generator toward real data.} An evolution strategy tuned 15 generator settings (family weights, noise,
+separation, nuisance features, decoder bend) so that nine label-free statistics of its puzzles (dimension, intrinsic dimension,
+variance spectrum, density variation, neighbour ratios, hubness, contrast) covered those of the real sets. It found nothing: the
+yardstick, 160 puzzles per candidate, varied by about $0.15$ between batches, more than any difference between candidates, and
+on fresh batches the evolved settings matched real data slightly worse than the starting ones (1.97 vs 1.87). Trained on the
+barely changed generator, the model scored 0.532 on real sets (two trainings), a tie with v9. A much larger yardstick is needed
+before this idea can be judged.
 
 \section{What scaling would cost}
 Measured: one training is 100 minutes on a \$0.20/hour GPU (two trainings share it), about 2 million practice sets of up to 260
@@ -195,7 +257,7 @@ algorithm in-context \cite{leaner2026} and prior-fitted clustering transformers 
 \begin{itemize}
 \item \textbf{Development only.} 16 real sets; four trainings for version~4, two for the others. A pre-registered
 sealed batch of never-seen multi-dimensional datasets is required before any claim.
-\item \textbf{MNIST remains the weakest family} (0.24--0.28 ARI), below the 2-D model on UMAP maps on digits (about 0.33); more points per class is the untested candidate.
+\item \textbf{MNIST remains the weakest family} (0.24--0.28 ARI). Its merge trees hold much better groupings than the cut picks, a local learned stop rule lifts it to 0.31 but over-splits tables, and image-network features lift it to 0.36 while simple rivals reach 0.41 (Section~\ref{sec:follow}); more points per class is untested.
 \item \textbf{Practice data must get better in every dimension, not only 3-D.} The 3-D fixes were targeted; the MNIST gap shows that
 realistic high-dimensional structure is still missing from practice: curved manifolds like image embeddings, uneven density, nested
 class hierarchies and heavily overlapping groups, at $d$ = 10--1{,}000.
@@ -208,8 +270,10 @@ class hierarchies and heavily overlapping groups, at $d$ = 10--1{,}000.
 \section{Next steps}
 (1) Better practice data across dimensions (above). (2) A pre-registered sealed batch of never-seen multi-dimensional datasets
 (image and text embeddings, single-cell profiles) against all rivals above. (3) Training on 1{,}000-point sets and scaling by
-overlapping regions. (4) An axis-attention variant that attends across features as well as points. (5) A check of whether the
-masking effect appears in other multi-axis rotary models.
+overlapping regions. (4) Combining many flat views by their features rather than their verdicts (attention across views),
+and using the UMAP view only where it helps. (5) A learned stop rule that also learns when not to split. (6) Learned point
+descriptions inside the model (reconstruction, several learned views, attention within a point), trained on synthetic data only.
+(7) A check of whether the masking effect appears in other multi-axis rotary models.
 
 \section{Conclusion}
 A dimension-free PRT can cluster real multi-dimensional data and beat the standard pipelines on development sets, but only after
