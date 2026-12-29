@@ -1,0 +1,219 @@
+\documentclass[10pt,twocolumn]{article}
+\usepackage[margin=0.8in]{geometry}
+\usepackage{amsmath,amssymb,booktabs,xcolor,microtype,caption,hyperref,enumitem}
+\hypersetup{colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal}
+\captionsetup{font=small,labelfont=bf}\captionsetup[table]{skip=3pt}
+\setlist{nosep,leftmargin=*}
+
+\title{\textbf{PRT-ND: Clustering Multi-Dimensional Data Without Knowing $K$,\\and a Rotary-Position Pitfall in Low Dimensions}}
+\author{Asher Zaczepinski\thanks{Independent research. Implementation and experiments were carried out with the help of
+Claude (Anthropic). \textbf{Preliminary technical report (Dec 28, 2026):} all numbers are on development sets; the pre-registered
+sealed test has not been run, and results may change. Every experiment's rules were written down before it ran. The development sets
+are public \cite{gagolewski2022}; code and models will be released with the final version. Companion to \cite{prt2026}.}}
+\date{Preliminary technical report, December 2026}
+
+\begin{document}
+\twocolumn[{\maketitle\vspace{-1.5em}
+\begin{center}\begin{minipage}{0.86\textwidth}\small
+\textbf{Abstract.} PRT Tree, a small point transformer trained only on synthetic point sets, clusters 2-D data and infers the
+number of groups $K$ \cite{prt2026}. We extend it to any number of features (\emph{PRT-ND}) by replacing only the parts that
+read coordinates: a dimension-free description of each point's neighbourhood, and rotary positions along the set's principal
+directions. A first version learned its practice generator (0.81 ARI on generated sets, 0.26 on real ones) and failed on trivial
+3-D sets such as seven well-separated balls. A step-by-step diagnosis traced the failure to the position encoding: spreading the
+rotary budget over eight axes left \emph{one} frequency per axis, whose short wavelength aliases distant points onto the same
+phase. With three informative axes the aliasing is common, so the network learns to ignore position; with eight it is rare,
+which hid the bug in high dimensions. Giving each axis a short and a long wavelength fixes it: on 16 real multi-dimensional
+development sets PRT-ND reaches 0.474 ARI (four trainings), against 0.363 for $k$-means with silhouette ($+0.110$, 95\% CI $[+0.045,+0.181]$) and
+0.300 for UMAP followed by HDBSCAN ($+0.174$ $[+0.052,+0.313]$), and ties Genie told the true $K$ (0.510). These are development
+results; a sealed test is pending.
+\end{minipage}\end{center}\vspace{1.2em}}]
+
+\section{Introduction}
+Most data people want to cluster has many features: embeddings, tabular records, expression profiles. Methods that infer $K$
+either assume compact groups (silhouette, BIC) or need a density scale (HDBSCAN \cite{campello2013hdbscan}); the common
+workaround maps the data to 2-D with UMAP \cite{mcinnes2018umap} and clusters the map. PRT Tree \cite{prt2026} learned from
+synthetic examples what a group is in 2-D and beat every $K$-free method on held-out shape benchmarks. Its network reads
+coordinates in only two places, so we ask whether swapping those two parts carries it to any dimension.
+
+\textbf{Contributions.} (i) PRT-ND, a dimension-free variant whose backbone, pair head, merge tree and cut are unchanged.
+(ii) A practice generator for multi-dimensional data that builds structure in a few dimensions and embeds it, after we show that
+generating groups that fill all dimensions teaches a shortcut. (iii) A diagnosis of a general pitfall: multi-axis rotary
+positions with too few frequencies per axis alias in low intrinsic dimension (a known effect in 1-D), and the failure is masked when
+more axes are informative. (iv) Pre-registered development results on real multi-dimensional sets.
+
+\section{Method}
+\textbf{Tokenizer.} Each point is described by its 16 nearest neighbours in the full space: their distances in units of the
+point's own spacing, the local PCA spectrum relative to an isotropic neighbourhood in the dimensions that exist, the neighbours'
+coordinates along the top two local directions, and the log of the point's spacing relative to the set's (57 numbers for any $d$).
+This snaps to one of 64 learned point-words, as in PRT Tree.
+
+\textbf{Positions.} Attention uses rotary embeddings \cite{su2021rope}. In 2-D, each of the two axes receives four frequencies
+(wavelengths $\approx$6--140 typical spacings). PRT-ND uses the set's principal coordinates in units of the median
+nearest-neighbour distance. Section~\ref{sec:pitfall} shows why the number of frequencies per axis matters; the final model uses
+the top four principal axes, each at scale 1 and at scale $1/8$, giving every axis a short and a long wavelength.
+
+\textbf{Backbone and read-out.} Eight transformer blocks (width 128), 96 group tokens and a pair head that scores whether two
+points share a group, exactly as in PRT Tree. Groups are read off an average-linkage tree on $1-P_{ij}$, cut per set where the
+silhouette on the model's own distances is highest (the cut was fixed in advance for all PRT-ND runs).
+
+\textbf{Practice data.} Random point sets with known groups, generated on the fly; nothing real is used in training.
+Generator version~1 drew groups that fill all $d$ dimensions. Generator version~3 (used by models v3--v5) builds blobs, shells, rings, bent segments and lifted 2-D
+practice puzzles in $m=2$--8 dimensions, sets separation relative to group size (closest centres 1.3--6 radii apart), embeds
+them in $d=3$--128 with noise relative to point spacing, adds uniform-density small balls and draws 40\% of sets with $d\le 8$.
+
+\section{The pitfall: one frequency per axis}\label{sec:pitfall}
+\textbf{Symptom.} The first three versions scored 0.11 on \texttt{hepta} (seven separated balls in 3-D) and 0.01 on
+\texttt{tetra}, scores $k$-means gets perfectly. Three models trained on different data gave \emph{identical} scores.
+
+\textbf{Diagnosis} (Table~\ref{tab:diag}). Deleting the position input entirely left \texttt{hepta} at 0.11: the model was not
+using position. Doubling the gaps did not help. The same kind of balls built in 8-D scored 0.95. The inputs themselves were in
+range (largest standardized deviation 1.6).
+
+\begin{table}[t]\centering\footnotesize
+\caption{Diagnosis with a version-2 model (two trainings, mean).}\label{tab:diag}
+\begin{tabular}{@{}lc@{}}\toprule
+Input & ARI \\\midrule
+\texttt{hepta} as in development & 0.11 \\
+\quad position input set to zero & 0.11 \\
+\quad zero-padded vs.\ rotated into 8-D & 0.11 / 0.11 \\
+\quad balls shrunk (gaps doubled) & 0.11 \\
+round balls built in 3-D / 8-D / 20-D & 0.09 / 0.95 / 0.97 \\\bottomrule
+\end{tabular}\end{table}
+
+\textbf{Cause.} With width 128 and 8 heads, each head has 8 rotary pairs. Spread over 8 position axes, each axis gets one
+frequency ($\omega=1$, wavelength $2\pi\approx 6.3$ spacings), while positions span $\pm$12--30 spacings. Two points whose
+coordinates differ by a multiple of $2\pi$ along every informative axis look co-located. With three informative axes such
+collisions are frequent, so the network learns that position is unreliable and ignores it; with eight, simultaneous collisions
+are rare, which is why high-dimensional sets still worked. Zero padding was not the problem: repeating the real axes at the same
+frequency adds no information.
+
+\textbf{A calculation.} Table~\ref{tab:alias} makes the mechanism concrete with random point pairs spread over $\pm15$ spacings
+along $k$ informative axes (pure arithmetic, no model). With one frequency, the attention-style similarity (mean cosine of phase
+differences) carries essentially no rank information about true distance for any $k$; a position is identifiable only from the joint
+pattern of phases, and distant pairs whose phases all agree within $20^\circ$ fall about tenfold with each added axis, from 1 in 740
+at $k=3$ to none observed at $k=8$. Adding one slow frequency ($1/8$) removes the collisions and makes similarity track distance
+directly ($\rho\approx-0.65$) for every $k$, as the 2-D model's four frequencies do.
+
+\begin{table}[t]\centering\footnotesize
+\caption{Rotary aliasing for random pairs ($\pm15$ spacings, $k$ informative axes). Left: share of pairs more than 3 spacings
+apart whose phases all agree within $20^\circ$. Right: Spearman correlation between similarity and true distance.}\label{tab:alias}
+\begin{tabular}{@{}c|cc|cc@{}}\toprule
+ & \multicolumn{2}{c|}{false co-location} & \multicolumn{2}{c}{$\rho$(similarity, distance)} \\
+$k$ & 1 freq. & 2 freq. & 1 freq. & 2 freq. \\\midrule
+1 & $1.1\times10^{-1}$ & 0 & $-0.03$ & $-0.67$ \\
+2 & $1.2\times10^{-2}$ & 0 & $-0.01$ & $-0.66$ \\
+3 & $1.4\times10^{-3}$ & 0 & $-0.01$ & $-0.65$ \\
+4 & $1.5\times10^{-4}$ & 0 & $-0.02$ & $-0.65$ \\
+8 & 0 & 0 & $-0.00$ & $-0.63$ \\\bottomrule
+\end{tabular}\end{table}
+
+\textbf{Fix.} Give every axis a long wavelength as well. Version~4 uses the top four principal axes at two scales (effective
+frequencies 1 and $1/8$); version~5 keeps eight axes with two frequencies each by using four wider heads. Practice ARI rose from
+0.62 (one frequency) to 0.87 and 0.90.
+
+\section{Experiments}
+\textbf{Development sets.} 16 real sets from the clustering benchmark collection \cite{gagolewski2022} with $d>2$: \texttt{fcps}
+3-D shapes (4), UCI tables (8) and MNIST/Fashion-MNIST (4); noise points dropped, 260 random points, features z-scored, PCA to 50
+if $d>50$. Plus 40 generated sets from the version-1 generator (held-out seed). Rivals are not told $K$: $k$-means, Ward and Genie
+\cite{gagolewski2016genie} with silhouette, GMM with BIC, HDBSCAN, UMAP then HDBSCAN, and our 2-D PRT Tree on the UMAP map.
+Genie told the true $K$ is a ceiling. Each version: two trainings of 100 minutes on one GPU (version~4: four); paired bootstrap over sets.
+
+\begin{table}[t]\centering\footnotesize
+\caption{Real multi-dimensional development sets (16), mean ARI. Rule fixed in advance: beat $k$-means + silhouette and
+UMAP + HDBSCAN with the 95\% CI above 0.}\label{tab:res}
+\begin{tabular}{@{}lccc@{}}\toprule
+Model & Real & \texttt{hepta}/\texttt{tetra} & Generated \\\midrule
+v1: generator v1 & 0.263 & 0.11 / 0.01 & 0.811 \\
+v2: generator v2 & 0.297 & 0.11 / 0.01 & 0.661 \\
+v2 + 50\% real puzzles$^\dagger$ & 0.271 & 0.11 / 0.01 & 0.644 \\
+v3: + input fixes, more low-$d$ & 0.315 & 0.30 / 0.15 & 0.737 \\
+\textbf{v4: two frequencies, 4 axes}$^\ddagger$ & \textbf{0.474} & \textbf{1.00 / 1.00} & 0.808 \\
+v5: two frequencies, 8 axes & 0.446 & 1.00 / 0.99 & 0.826 \\\midrule
+$k$-means + silhouette & 0.363 & 1.00 / 1.00 & 0.761 \\
+GMM + BIC & 0.402 & & 0.611 \\
+UMAP + HDBSCAN & 0.300 & 0.94 / 0.81 & 0.689 \\
+2-D PRT Tree on UMAP map & 0.424 & 0.98 / 0.98 & 0.708 \\
+Genie, \emph{told} $K$ (ceiling) & 0.510 & & 0.806 \\\bottomrule
+\multicolumn{4}{@{}l@{}}{\scriptsize $^\dagger$image-embedding class subsets (5 datasets never used in tests); half the steps.}\\
+\multicolumn{4}{@{}l@{}}{\scriptsize $^\ddagger$mean of four trainings; all other PRT-ND rows two.}
+\end{tabular}\end{table}
+
+\textbf{Results} (Table~\ref{tab:res}). Version~4 (four trainings: 0.459, 0.503, 0.479, 0.454) passes the rule: $+0.110$ $[+0.045,+0.181]$ over $k$-means + silhouette (12
+sets won, 2 lost) and $+0.174$ $[+0.052,+0.313]$ over UMAP + HDBSCAN; it ties GMM + BIC ($+0.071$ $[-0.018,+0.177]$), the 2-D
+model on UMAP maps ($+0.050$ $[-0.025,+0.130]$) and Genie told $K$ ($-0.036$ $[-0.118,+0.036]$). Version~5 (two trainings) also passes but is
+lower on real sets than version~4's first two trainings ($-0.035$ $[-0.076,-0.003]$) and slightly higher on generated ones. The position fix, not the data fixes, is
+what repaired the 3-D sets: version~3 had every data and input fix and still scored 0.30/0.15.
+
+\textbf{Without the 3-D sets.} Practice puzzles resembling \texttt{hepta} were added after it failed, so those sets flatter us.
+On the other 12 (UCI and MNIST), version~4 scores 0.349 against 0.262 for $k$-means + silhouette ($+0.087$ $[+0.023,+0.156]$,
+10--2), still above, but only ties the 2-D model on UMAP maps (0.336).
+
+\section{What scaling would cost}
+Measured: one training is 100 minutes on a \$0.20/hour GPU (two trainings share it), about 2 million practice sets of up to 260
+points, 1.8M parameters. Using the model on large data is cheap once sets are split into overlapping regions of $\le$1{,}000 points
+and clustered region by region (cost linear in the number of points: about a minute and under a cent per million points on one GPU),
+whereas all-pairs attention is infeasible beyond $\sim$10$^4$ points. Training is the expensive part (estimates scaled from the
+measured runs): 1{,}000-point practice sets (about $10\times$ the work per set), four trainings and a sealed test, about 30--50
+H100-hours (\$60--120); a 5--10$\times$ larger model with real and generated practice sets across domains and a million-point
+demonstration, about 150--400 GPU-hours (\$300--800); a 50--100M-parameter general model trained on tens of millions of sets,
+roughly 2--6 weeks on 8 H100s (\$5{,}000--20{,}000 of compute).
+
+\section{Related work}
+Learned clusterers that infer $K$ include DAC \cite{lee2019dac}, Cluster-PFN \cite{bhaskaran2025clusterpfn} and TabClustPFN
+\cite{zhao2026tabclustpfn}. UMAP then HDBSCAN is the standard practical pipeline for embeddings. Rotary embeddings were
+introduced for sequences \cite{su2021rope}. That wavelengths must exceed the position range is known in 1-D: a Nyquist-like
+bound on the RoPE base for long contexts \cite{rope_phase2026}. For images, axial 2-D RoPE and learnable mixed frequencies
+\cite{heo2024rope} address axis-only frequencies; N-dimensional RoPE has been analysed theoretically \cite{nd_rope2025}; point-cloud
+work notes that stacking per-axis rotations leaves heads with only high or only low frequencies \cite{j3pa2026}; and
+vision-language models suffer cross-image phase collisions from coordinate resets \cite{pd_rope2026}. Our observation is an instance
+of the same aliasing, with one point we have not seen reported: the failure is \emph{masked} when many axes are informative and appears
+only when the data's intrinsic dimension is low, so high-dimensional tests can miss it. Learned clusterers that execute Lloyd's
+algorithm in-context \cite{leaner2026} and prior-fitted clustering transformers \cite{clusterattn2025} are related; DeepDPM
+\cite{ronen2022deepdpm} infers $K$ but is trained per dataset.
+
+\section{Limitations and next steps}
+\begin{itemize}
+\item \textbf{Development only.} 16 real sets; four trainings for version~4, two for the others. A pre-registered
+sealed batch of never-seen multi-dimensional datasets is required before any claim.
+\item \textbf{MNIST remains weak} (about 0.20 ARI), below the 2-D model on UMAP maps (about 0.30).
+\item \textbf{Practice data must get better in every dimension, not only 3-D.} The 3-D fixes were targeted; the MNIST gap shows that
+realistic high-dimensional structure is still missing from practice: curved manifolds like image embeddings, uneven density, nested
+class hierarchies and heavily overlapping groups, at $d$ = 10--1{,}000.
+\item \textbf{Missing rivals.} TabClustPFN \cite{zhao2026tabclustpfn}, Cluster-PFN \cite{bhaskaran2025clusterpfn}, DeepDPM
+\cite{ronen2022deepdpm} and graph-based Leiden clustering were not yet run on these sets; the sealed test will include them.
+\item \textbf{Scale.} 260 points per set; attention cost grows with the square of the number of points.
+\item \textbf{Generator design used development failures}, which flatters the 3-D sets; reported separately above.
+\end{itemize}
+
+\section{Next steps}
+(1) Better practice data across dimensions (above). (2) A pre-registered sealed batch of never-seen multi-dimensional datasets
+(image and text embeddings, single-cell profiles) against all rivals above. (3) Training on 1{,}000-point sets and scaling by
+overlapping regions. (4) An axis-attention variant that attends across features as well as points. (5) A check of whether the
+masking effect appears in other multi-axis rotary models.
+
+\section{Conclusion}
+A dimension-free PRT can cluster real multi-dimensional data and beat the standard pipelines on development sets, but only after
+removing a subtle position-encoding flaw: one rotary frequency per axis aliases in low intrinsic dimension, and many axes mask it.
+The fix is cheap: give each axis a long wavelength.
+
+\small
+\begin{thebibliography}{99}
+\bibitem{prt2026} A.~Zaczepinski. PRT Tree: point-relation transformers for clustering without knowing $K$. Preprint, 2026.
+\bibitem{bhaskaran2025clusterpfn} P.~Bhaskaran, T.~Viering. Transformers can do Bayesian clustering. arXiv:2510.24318, 2025.
+\bibitem{campello2013hdbscan} R.~J.~G.~B.~Campello, D.~Moulavi, J.~Sander. Density-based clustering based on hierarchical density estimates. \emph{PAKDD}, 2013.
+\bibitem{gagolewski2016genie} M.~Gagolewski, M.~Bartoszuk, A.~Cena. Genie: a new, fast, and outlier-resistant hierarchical clustering algorithm. \emph{Information Sciences} 363, 2016.
+\bibitem{gagolewski2022} M.~Gagolewski. A framework for benchmarking clustering algorithms. \emph{SoftwareX} 20, 2022.
+\bibitem{lee2019dac} J.~Lee, Y.~Lee, Y.~W.~Teh. Deep amortized clustering. arXiv:1909.13433, 2019.
+\bibitem{mcinnes2018umap} L.~McInnes, J.~Healy, J.~Melville. UMAP: Uniform manifold approximation and projection for dimension reduction. arXiv:1802.03426, 2018.
+\bibitem{su2021rope} J.~Su, Y.~Lu, S.~Pan, A.~Murtadha, B.~Wen, Y.~Liu. RoFormer: enhanced transformer with rotary position embedding. arXiv:2104.09864, 2021.
+\bibitem{zhao2026tabclustpfn} T.~Zhao, G.~Wang, Y.~S.~Tan, Q.~Zhang. TabClustPFN: a prior-fitted network for tabular data clustering. arXiv:2601.21656, 2026.
+\bibitem{rope_phase2026} Rotary positional embeddings as phase modulation: theoretical bounds on the RoPE base for long-context transformers. arXiv:2602.10959, 2026.
+\bibitem{heo2024rope} B.~Heo, S.~Park, D.~Han, S.~Yun. Rotary position embedding for vision transformer. \emph{ECCV}, 2024.
+\bibitem{nd_rope2025} Rethinking RoPE: a mathematical blueprint for N-dimensional positional encoding. arXiv:2504.06308, 2025.
+\bibitem{j3pa2026} J3PA: a predictive approach to self-supervised 3D representation learning on point clouds. arXiv:2611.35165, 2026.
+\bibitem{pd_rope2026} Pair-decoupled rotary position embeddings: resolving cross-image phase collisions and 2D collapse in vision-language models. arXiv:2612.06572, 2026.
+\bibitem{leaner2026} C.~Park, K.~L.~Clarkson, L.~Horesh, T.~Ito, P.~Ram. Leaner transformers can easily learn to cluster. arXiv:2610.09760, 2026.
+\bibitem{clusterattn2025} Clustering by attention: leveraging prior fitted transformers for data partitioning. arXiv:2507.20369, 2025.
+\bibitem{ronen2022deepdpm} M.~Ronen, S.~E.~Finder, O.~Freifeld. DeepDPM: deep clustering with an unknown number of clusters. \emph{CVPR}, 2022.
+\end{thebibliography}
+\end{document}
