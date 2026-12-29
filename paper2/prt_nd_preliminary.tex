@@ -24,9 +24,9 @@ directions. A first version learned its practice generator (0.81 ARI on generate
 rotary budget over eight axes left \emph{one} frequency per axis, whose short wavelength aliases distant points onto the same
 phase. With three informative axes the aliasing is common, so the network learns to ignore position; with eight it is rare,
 which hid the bug in high dimensions. Giving each axis a short and a long wavelength fixes it (0.474 ARI on 16 real multi-dimensional development sets); adding
-positions from the neighbour graph, image-like practice data and attention across features raises this to 0.516 (four trainings),
-against 0.363 for $k$-means with silhouette ($+0.152$, 95\% CI $[+0.042,+0.283]$) and 0.300 for UMAP followed by HDBSCAN ($+0.216$
-$[+0.070,+0.390]$), tying Genie told the true $K$ (0.510). These are development
+positions from the neighbour graph, image-like practice data and attention across features raises this to 0.524 (four trainings),
+against 0.363 for $k$-means with silhouette ($+0.160$, 95\% CI $[+0.059,+0.283]$) and 0.300 for UMAP followed by HDBSCAN ($+0.224$
+$[+0.076,+0.400]$), tying Genie told the true $K$ (0.510). These are development
 results; a sealed test is pending.
 \end{minipage}\end{center}\vspace{1.2em}}]
 
@@ -132,7 +132,8 @@ v3: + input fixes, more low-$d$ & 0.315 & 0.30 / 0.15 & 0.737 \\
 v4: two frequencies, 4 axes$^\ddagger$ & 0.474 & 1.00 / 1.00 & 0.808 \\
 v5: two frequencies, 8 axes & 0.446 & 1.00 / 0.99 & 0.826 \\
 v6: graph positions + image-like data & 0.510 & 0.85 / 0.74 & 0.765 \\
-\textbf{v7: v6 + attention across features}$^\ddagger$ & \textbf{0.516} & \textbf{1.00 / 0.79} & 0.806 \\
+v7: v6 + attention across features$^\ddagger$ & 0.516 & \textbf{1.00 / 0.79} & 0.806 \\
+\textbf{v9: v7 with 8 graph axes}$^\ddagger$ & \textbf{0.524} & \textbf{1.00 / 1.00} & 0.803 \\
 v8: v7 with PCA + graph positions & 0.494 & 1.00 / 1.00 & 0.791 \\\midrule
 $k$-means + silhouette & 0.363 & 1.00 / 1.00 & 0.761 \\
 GMM + BIC & 0.402 & & 0.611 \\
@@ -140,7 +141,7 @@ UMAP + HDBSCAN & 0.300 & 0.94 / 0.81 & 0.689 \\
 2-D PRT Tree on UMAP map & 0.424 & 0.98 / 0.98 & 0.708 \\
 Genie, \emph{told} $K$ (ceiling) & 0.510 & & 0.806 \\\bottomrule
 \multicolumn{4}{@{}l@{}}{\scriptsize $^\dagger$image-embedding class subsets (5 datasets never used in tests); half the steps.}\\
-\multicolumn{4}{@{}l@{}}{\scriptsize $^\ddagger$mean of four trainings (v4, v7); all other PRT-ND rows two.}
+\multicolumn{4}{@{}l@{}}{\scriptsize $^\ddagger$mean of four trainings (v4, v7, v9); all other PRT-ND rows two.}
 \end{tabular}\end{table}
 
 \textbf{Results} (Table~\ref{tab:res}). Version~4 (four trainings: 0.459, 0.503, 0.479, 0.454) passes the rule: $+0.110$ $[+0.045,+0.181]$ over $k$-means + silhouette (12
@@ -156,7 +157,12 @@ Adding attention across features (the points$\times$features grid, alternating a
 points within a feature, pooled into each point's token) recovered most of them: v7 reaches 0.516 on real sets (four trainings), 0.95 on
 the 3-D sets and 0.28 on MNIST, and beats $k$-means + silhouette by $+0.152$ $[+0.042,+0.283]$ and UMAP + HDBSCAN by $+0.216$
 $[+0.070,+0.390]$; against the 2-D model on UMAP maps ($+0.092$ $[-0.007,+0.209]$) and Genie told $K$ ($+0.005$) it ties. Mixing
-principal and graph axes (v8) gave back the MNIST gain.
+principal and graph axes (v8) gave back the MNIST gain. Using eight graph axes instead of four (v9, four trainings) reaches 0.524
+on real sets, a tie with v7 ($+0.008$ $[-0.022,+0.042]$), with 1.00 on the 3-D sets and 0.43 on UCI but lower MNIST (0.24); it beats
+every rival with the CI above 0, including GMM + BIC ($+0.121$ $[+0.004,+0.261]$) and, at the boundary, the 2-D model on UMAP maps
+($+0.100$ $[+0.000,+0.217]$). More image-like puzzles (60\%), a larger feature-attention module and real image-embedding puzzles did
+not improve MNIST, which stays at 0.23--0.28 with large differences between trainings; a perfect cut would add only about $+0.06$
+there, so the remaining MNIST error is in the pair scores.
 
 \textbf{Without the 3-D sets.} Practice puzzles resembling \texttt{hepta} were added after it failed, so those sets flatter us.
 On the other 12 (UCI and MNIST), version~4 scores 0.349 against 0.262 for $k$-means + silhouette ($+0.087$ $[+0.023,+0.156]$,
@@ -189,7 +195,7 @@ algorithm in-context \cite{leaner2026} and prior-fitted clustering transformers 
 \begin{itemize}
 \item \textbf{Development only.} 16 real sets; four trainings for version~4, two for the others. A pre-registered
 sealed batch of never-seen multi-dimensional datasets is required before any claim.
-\item \textbf{MNIST remains the weakest family} (0.28 ARI for v7), below the 2-D model on UMAP maps on digits (about 0.33).
+\item \textbf{MNIST remains the weakest family} (0.24--0.28 ARI), below the 2-D model on UMAP maps on digits (about 0.33); more points per class is the untested candidate.
 \item \textbf{Practice data must get better in every dimension, not only 3-D.} The 3-D fixes were targeted; the MNIST gap shows that
 realistic high-dimensional structure is still missing from practice: curved manifolds like image embeddings, uneven density, nested
 class hierarchies and heavily overlapping groups, at $d$ = 10--1{,}000.

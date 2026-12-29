@@ -7,6 +7,6 @@ Asher Zaczepinski · December 2026 · preliminary (development results; the pre-
 - Extends PRT Tree (this repository) from 2-D to any number of features.
 - Main finding: multi-axis rotary positions with one frequency per axis alias in low intrinsic dimension, and many informative axes
   mask the problem; giving each axis a short and a long wavelength fixes it.
-- Development result (16 real multi-dimensional sets, 4 trainings): 0.516 ARI vs 0.363 for k-means + silhouette
-  (+0.152, 95% CI [+0.042, +0.283]) and 0.300 for UMAP + HDBSCAN (+0.216, 95% CI [+0.070, +0.390]).
+- Development result (16 real multi-dimensional sets, 4 trainings): 0.524 ARI vs 0.363 for k-means + silhouette
+  (+0.160, 95% CI [+0.059, +0.283]) and 0.300 for UMAP + HDBSCAN (+0.224, 95% CI [+0.076, +0.400]).
 - Code and models for PRT-ND will be released with the final version.
