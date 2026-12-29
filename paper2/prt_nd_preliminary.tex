@@ -4,6 +4,7 @@
 \hypersetup{colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal}
 \captionsetup{font=small,labelfont=bf}\captionsetup[table]{skip=3pt}
 \setlist{nosep,leftmargin=*}
+\raggedbottom
 
 \title{\textbf{PRT-ND: Clustering Multi-Dimensional Data Without Knowing $K$,\\and a Rotary-Position Pitfall in Low Dimensions}}
 \author{Asher Zaczepinski\thanks{Independent research. Implementation and experiments were carried out with the help of
@@ -22,9 +23,10 @@ directions. A first version learned its practice generator (0.81 ARI on generate
 3-D sets such as seven well-separated balls. A step-by-step diagnosis traced the failure to the position encoding: spreading the
 rotary budget over eight axes left \emph{one} frequency per axis, whose short wavelength aliases distant points onto the same
 phase. With three informative axes the aliasing is common, so the network learns to ignore position; with eight it is rare,
-which hid the bug in high dimensions. Giving each axis a short and a long wavelength fixes it: on 16 real multi-dimensional
-development sets PRT-ND reaches 0.474 ARI (four trainings), against 0.363 for $k$-means with silhouette ($+0.110$, 95\% CI $[+0.045,+0.181]$) and
-0.300 for UMAP followed by HDBSCAN ($+0.174$ $[+0.052,+0.313]$), and ties Genie told the true $K$ (0.510). These are development
+which hid the bug in high dimensions. Giving each axis a short and a long wavelength fixes it (0.474 ARI on 16 real multi-dimensional development sets); adding
+positions from the neighbour graph, image-like practice data and attention across features raises this to 0.516 (four trainings),
+against 0.363 for $k$-means with silhouette ($+0.152$, 95\% CI $[+0.042,+0.283]$) and 0.300 for UMAP followed by HDBSCAN ($+0.216$
+$[+0.070,+0.390]$), tying Genie told the true $K$ (0.510). These are development
 results; a sealed test is pending.
 \end{minipage}\end{center}\vspace{1.2em}}]
 
@@ -57,7 +59,7 @@ points share a group, exactly as in PRT Tree. Groups are read off an average-lin
 silhouette on the model's own distances is highest (the cut was fixed in advance for all PRT-ND runs).
 
 \textbf{Practice data.} Random point sets with known groups, generated on the fly; nothing real is used in training.
-Generator version~1 drew groups that fill all $d$ dimensions. Generator version~3 (used by models v3--v5) builds blobs, shells, rings, bent segments and lifted 2-D
+Generator version~1 drew groups that fill all $d$ dimensions. Generator version~3 (models v3--v5; version~4, below, adds image-like puzzles for v6--v8) builds blobs, shells, rings, bent segments and lifted 2-D
 practice puzzles in $m=2$--8 dimensions, sets separation relative to group size (closest centres 1.3--6 radii apart), embeds
 them in $d=3$--128 with noise relative to point spacing, adds uniform-density small balls and draws 40\% of sets with $d\le 8$.
 
@@ -116,7 +118,7 @@ frequencies 1 and $1/8$); version~5 keeps eight axes with two frequencies each b
 3-D shapes (4), UCI tables (8) and MNIST/Fashion-MNIST (4); noise points dropped, 260 random points, features z-scored, PCA to 50
 if $d>50$. Plus 40 generated sets from the version-1 generator (held-out seed). Rivals are not told $K$: $k$-means, Ward and Genie
 \cite{gagolewski2016genie} with silhouette, GMM with BIC, HDBSCAN, UMAP then HDBSCAN, and our 2-D PRT Tree on the UMAP map.
-Genie told the true $K$ is a ceiling. Each version: two trainings of 100 minutes on one GPU (version~4: four); paired bootstrap over sets.
+Genie told the true $K$ is a ceiling. Each version: two trainings of 100 minutes on one GPU (versions~4 and 7: four); paired bootstrap over sets.
 
 \begin{table}[t]\centering\footnotesize
 \caption{Real multi-dimensional development sets (16), mean ARI. Rule fixed in advance: beat $k$-means + silhouette and
@@ -127,15 +129,18 @@ v1: generator v1 & 0.263 & 0.11 / 0.01 & 0.811 \\
 v2: generator v2 & 0.297 & 0.11 / 0.01 & 0.661 \\
 v2 + 50\% real puzzles$^\dagger$ & 0.271 & 0.11 / 0.01 & 0.644 \\
 v3: + input fixes, more low-$d$ & 0.315 & 0.30 / 0.15 & 0.737 \\
-\textbf{v4: two frequencies, 4 axes}$^\ddagger$ & \textbf{0.474} & \textbf{1.00 / 1.00} & 0.808 \\
-v5: two frequencies, 8 axes & 0.446 & 1.00 / 0.99 & 0.826 \\\midrule
+v4: two frequencies, 4 axes$^\ddagger$ & 0.474 & 1.00 / 1.00 & 0.808 \\
+v5: two frequencies, 8 axes & 0.446 & 1.00 / 0.99 & 0.826 \\
+v6: graph positions + image-like data & 0.510 & 0.85 / 0.74 & 0.765 \\
+\textbf{v7: v6 + attention across features}$^\ddagger$ & \textbf{0.516} & \textbf{1.00 / 0.79} & 0.806 \\
+v8: v7 with PCA + graph positions & 0.494 & 1.00 / 1.00 & 0.791 \\\midrule
 $k$-means + silhouette & 0.363 & 1.00 / 1.00 & 0.761 \\
 GMM + BIC & 0.402 & & 0.611 \\
 UMAP + HDBSCAN & 0.300 & 0.94 / 0.81 & 0.689 \\
 2-D PRT Tree on UMAP map & 0.424 & 0.98 / 0.98 & 0.708 \\
 Genie, \emph{told} $K$ (ceiling) & 0.510 & & 0.806 \\\bottomrule
 \multicolumn{4}{@{}l@{}}{\scriptsize $^\dagger$image-embedding class subsets (5 datasets never used in tests); half the steps.}\\
-\multicolumn{4}{@{}l@{}}{\scriptsize $^\ddagger$mean of four trainings; all other PRT-ND rows two.}
+\multicolumn{4}{@{}l@{}}{\scriptsize $^\ddagger$mean of four trainings (v4, v7); all other PRT-ND rows two.}
 \end{tabular}\end{table}
 
 \textbf{Results} (Table~\ref{tab:res}). Version~4 (four trainings: 0.459, 0.503, 0.479, 0.454) passes the rule: $+0.110$ $[+0.045,+0.181]$ over $k$-means + silhouette (12
@@ -143,6 +148,15 @@ sets won, 2 lost) and $+0.174$ $[+0.052,+0.313]$ over UMAP + HDBSCAN; it ties GM
 model on UMAP maps ($+0.050$ $[-0.025,+0.130]$) and Genie told $K$ ($-0.036$ $[-0.118,+0.036]$). Version~5 (two trainings) also passes but is
 lower on real sets than version~4's first two trainings ($-0.035$ $[-0.076,-0.003]$) and slightly higher on generated ones. The position fix, not the data fixes, is
 what repaired the 3-D sets: version~3 had every data and input fix and still scored 0.30/0.15.
+
+\textbf{MNIST and attention across features.} Version~4 stayed weak on MNIST (0.20). Replacing principal-axis positions with
+Laplacian-eigenmap coordinates of the 10-nearest-neighbour graph and adding image-like practice puzzles (a random smooth decoder
+applied to latent clusters, so classes become curved, overlapping sheets) raised MNIST to 0.32 (v6) but lost some round-ball sets.
+Adding attention across features (the points$\times$features grid, alternating attention across features within a point and across
+points within a feature, pooled into each point's token) recovered most of them: v7 reaches 0.516 on real sets (four trainings), 0.95 on
+the 3-D sets and 0.28 on MNIST, and beats $k$-means + silhouette by $+0.152$ $[+0.042,+0.283]$ and UMAP + HDBSCAN by $+0.216$
+$[+0.070,+0.390]$; against the 2-D model on UMAP maps ($+0.092$ $[-0.007,+0.209]$) and Genie told $K$ ($+0.005$) it ties. Mixing
+principal and graph axes (v8) gave back the MNIST gain.
 
 \textbf{Without the 3-D sets.} Practice puzzles resembling \texttt{hepta} were added after it failed, so those sets flatter us.
 On the other 12 (UCI and MNIST), version~4 scores 0.349 against 0.262 for $k$-means + silhouette ($+0.087$ $[+0.023,+0.156]$,
@@ -175,7 +189,7 @@ algorithm in-context \cite{leaner2026} and prior-fitted clustering transformers 
 \begin{itemize}
 \item \textbf{Development only.} 16 real sets; four trainings for version~4, two for the others. A pre-registered
 sealed batch of never-seen multi-dimensional datasets is required before any claim.
-\item \textbf{MNIST remains weak} (about 0.20 ARI), below the 2-D model on UMAP maps (about 0.30).
+\item \textbf{MNIST remains the weakest family} (0.28 ARI for v7), below the 2-D model on UMAP maps on digits (about 0.33).
 \item \textbf{Practice data must get better in every dimension, not only 3-D.} The 3-D fixes were targeted; the MNIST gap shows that
 realistic high-dimensional structure is still missing from practice: curved manifolds like image embeddings, uneven density, nested
 class hierarchies and heavily overlapping groups, at $d$ = 10--1{,}000.
