@@ -30,9 +30,9 @@ $[+0.076,+0.400]$), tying Genie told the true $K$ (0.510). Follow-up tests locat
 tree holds far better groupings than the cut picks, flat 2-D views cannot replace multi-dimensional attention (0.382 at best)
 but are complementary to it, and better point descriptions (image-network features) lift PRT-ND on images by 0.12 but lift
 simple rivals more. Two further changes help: asking the model to rebuild hidden input features raises the real-set score to 0.535
-(four trainings), and practice puzzles shaped like encoder feature spaces lift PRT-ND on ImageNet features of the four image sets to
-0.417, above every rival including GMM with BIC (0.408); this last result rests on two trainings and awaits confirmation on fresh
-image datasets. These are development results; a sealed test is pending.
+(four trainings). Practice puzzles shaped like encoder feature spaces looked promising on two trainings but did not hold over four,
+and on a fresh image-feature test (CIFAR-10, CIFAR-100, SVHN) PRT-ND scored 0.09 against 0.18 for GMM with BIC: on many-class feature
+spaces it merges far too much, which is now its main weakness. These are development results; a sealed test is pending.
 \end{minipage}\end{center}\vspace{1.2em}}]
 
 \section{Introduction}
@@ -251,7 +251,8 @@ v9 (4) & 0.523 & 0.620 & 0.356 \\
 \quad + feature identity (2) & 0.519 & -- & -- \\
 \quad + 4 lenses (2) & 0.520 & 0.619 & -- \\
 \quad + identity + head gates (2) & 0.522 & 0.610 & -- \\
-\quad + encoder-like puzzles (2) & 0.530 & 0.606 & \textbf{0.417} \\\bottomrule
+\quad + encoder-like puzzles (4) & 0.525 & 0.606 & 0.377 \\
+\quad + direction selector inside (2) & 0.532 & 0.614 & 0.370 \\\bottomrule
 \end{tabular}\end{table}
 
 \textbf{Rebuilding hidden features.} Hiding 30\% of each point's (principal-component) features at the input and asking the model
@@ -271,14 +272,19 @@ generator knows). On 200 held-out puzzles its scores agree with the truth better
 while hand-made rules (non-Gaussianity, co-dependence of squared components, density of 1-D gaps) agree worse than PCA (0.21--0.38)
 and, placed in front of PRT-ND, cut the image-feature score from 0.37 to 0.10--0.16. Placed in front unchanged, the learned selector
 also hurt image features (0.16) while helping tables slightly (UCI 0.42 to 0.44): PRT-ND was never trained on reweighted inputs.
-A version inside the model, trained end to end, is being tested.
+A version inside the model, trained end to end, is reported below.
 
 \textbf{Practice puzzles shaped like encoder spaces.} Adding 30\% puzzles with 4--30 heavy-tailed classes, each stretched along
-its own few directions, sometimes nested in superclasses, built in 50--512 dimensions and reduced like the real sets, raised the
-image-feature score to 0.417 (two trainings, 0.451 and 0.383), above GMM (0.408), Genie told $K$ (0.400) and $k$-means (0.393), while
-the real-set score stayed at 0.530. These puzzles are slightly easier than the real feature sets (median share of a point's five
-nearest neighbours in its own group 0.82 vs 0.66--0.70). Two more trainings and a fresh image test (CIFAR-10, CIFAR-100 superclasses,
-SVHN, never used in development) are running.
+its own few directions, sometimes nested in superclasses, built in 50--512 dimensions and reduced like the real sets, gave 0.417 on
+the image features over two trainings (0.451, 0.383), above GMM (0.408), but two more trainings scored 0.378 and 0.295: over four the
+mean is 0.377, barely above round~14's 0.368. A selector built into the model and trained end to end (the learned direction weights
+define a distance that biases every attention block) likewise tied (real 0.532, image features 0.370, two trainings).
+
+\textbf{A fresh image test, and over-merging.} Before scoring, we fixed a never-used test: two random 260-image samples each of
+CIFAR-10, CIFAR-100 (20 superclasses) and SVHN, through the same ImageNet network. PRT-ND (the encoder-puzzle model, two trainings)
+scored 0.087, behind GMM with BIC (0.179) and Ward with silhouette (0.108), ahead of $k$-means with silhouette (0.068); even Genie told
+the true $K$ scored only 0.045, so these features separate the classes poorly for every method. PRT-ND found only 2--4 groups where
+the truth was 10--20. Merging too much on many-class feature spaces is its clearest weakness, and the next target.
 
 \section{What scaling would cost}
 Measured: one training is 100 minutes on a \$0.20/hour GPU (two trainings share it), about 2 million practice sets of up to 260
@@ -307,7 +313,7 @@ algorithm in-context \cite{leaner2026} and prior-fitted clustering transformers 
 \begin{itemize}
 \item \textbf{Development only.} 16 real sets; four trainings for version~4, two for the others. A pre-registered
 sealed batch of never-seen multi-dimensional datasets is required before any claim.
-\item \textbf{Image sets.} Raw-pixel MNIST stays the weakest family (0.29 with reconstruction), but recovering digit labels from pixels is a job for a domain encoder (Section~\ref{sec:learn}). On encoder features PRT-ND reaches 0.417, above every rival, on two trainings only.
+\item \textbf{Image sets.} Raw-pixel MNIST stays the weakest family (0.29 with reconstruction), but recovering digit labels from pixels is a job for a domain encoder (Section~\ref{sec:learn}). On encoder features PRT-ND ties GMM on the development image sets at best and loses to it on a fresh test (0.09 vs 0.18), merging many classes into a few.
 \item \textbf{Practice data must get better in every dimension, not only 3-D.} The 3-D fixes were targeted; the MNIST gap shows that
 realistic high-dimensional structure is still missing from practice: curved manifolds like image embeddings, uneven density, nested
 class hierarchies and heavily overlapping groups, at $d$ = 10--1{,}000.
@@ -323,7 +329,7 @@ class hierarchies and heavily overlapping groups, at $d$ = 10--1{,}000.
 overlapping regions. (4) Combining many flat views by their features rather than their verdicts (attention across views),
 and using the UMAP view only where it helps. (5) A learned stop rule that also learns when not to split. (6) Learned point
 descriptions inside the model, trained on synthetic data only: reconstruction helped; a learned direction selector trained end
-to end with the model is next. (7) Harder encoder-like practice puzzles that match real feature spaces. (8) A check of whether the
+to end with the model is next. (7) Stop merging too early on many-class feature spaces: harder encoder-like practice puzzles that match real feature spaces, and a stop rule chosen on them. (8) A check of whether the
 masking effect appears in other multi-axis rotary models.
 
 \section{Conclusion}
