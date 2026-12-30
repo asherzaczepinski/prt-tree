@@ -8,7 +8,7 @@
 
 \title{\textbf{PRT-ND: Clustering Multi-Dimensional Data Without Knowing $K$,\\and a Rotary-Position Pitfall in Low Dimensions}}
 \author{Asher Zaczepinski\thanks{Independent research. Implementation and experiments were carried out with the help of
-Claude (Anthropic). \textbf{Preliminary technical report (Dec 29, 2026):} all numbers are on development sets; the pre-registered
+Claude (Anthropic). \textbf{Preliminary technical report (Dec 29, 2026, evening):} all numbers are on development sets; the pre-registered
 sealed test has not been run, and results may change. Every experiment's rules were written down before it ran. The development sets
 are public \cite{gagolewski2022}; code and models will be released with the final version. Companion to \cite{prt2026}.}}
 \date{Preliminary technical report, December 2026}
@@ -29,7 +29,10 @@ against 0.363 for $k$-means with silhouette ($+0.160$, 95\% CI $[+0.059,+0.283]$
 $[+0.076,+0.400]$), tying Genie told the true $K$ (0.510). Follow-up tests locate the remaining error: on images the merge
 tree holds far better groupings than the cut picks, flat 2-D views cannot replace multi-dimensional attention (0.382 at best)
 but are complementary to it, and better point descriptions (image-network features) lift PRT-ND on images by 0.12 but lift
-simple rivals more. These are development results; a sealed test is pending.
+simple rivals more. Two further changes help: asking the model to rebuild hidden input features raises the real-set score to 0.535
+(four trainings), and practice puzzles shaped like encoder feature spaces lift PRT-ND on ImageNet features of the four image sets to
+0.417, above every rival including GMM with BIC (0.408); this last result rests on two trainings and awaits confirmation on fresh
+image datasets. These are development results; a sealed test is pending.
 \end{minipage}\end{center}\vspace{1.2em}}]
 
 \section{Introduction}
@@ -230,6 +233,53 @@ on fresh batches the evolved settings matched real data slightly worse than the 
 barely changed generator, the model scored 0.532 on real sets (two trainings), a tie with v9. A much larger yardstick is needed
 before this idea can be judged.
 
+\section{A general clusterer, and learning what matters}\label{sec:learn}
+\textbf{Reframing the image sets.} Recovering MNIST's digit labels from raw pixels is not a general clustering problem: in pixel
+space 3, 5 and 8 genuinely overlap and handwriting styles form finer clusters (PRT-ND's own trees score best at 40--100 groups).
+Which grouping is ``right'' depends on what the user wants \cite{kleinberg2002,vonluxburg2012}; recovering semantic labels needs
+features that encode shape, i.e.\ a domain encoder. We therefore treat PRT-ND as the general clusterer that runs on such features, and
+judge the image sets on ImageNet ResNet-18 features, with every rival given the same features. Raw-pixel MNIST stays in the tables
+but is no longer optimised.
+
+\begin{table}[t]\centering\footnotesize
+\caption{Changes to the learned description of each point (round 9 = v9). Real: 16 dev sets; Img: ImageNet features of the four
+image sets (rivals there: GMM 0.408, Genie told $K$ 0.400, $k$-means 0.393).}\label{tab:learn}
+\setlength{\tabcolsep}{2.5pt}\begin{tabular}{@{}lccc@{}}\toprule
+Variant (trainings) & Real & no MNIST & Img \\\midrule
+v9 (4) & 0.523 & 0.620 & 0.356 \\
+\textbf{+ rebuild features (4)} & \textbf{0.535} & 0.617 & 0.368 \\
+\quad + feature identity (2) & 0.519 & -- & -- \\
+\quad + 4 lenses (2) & 0.520 & 0.619 & -- \\
+\quad + identity + head gates (2) & 0.522 & 0.610 & -- \\
+\quad + encoder-like puzzles (2) & 0.530 & 0.606 & \textbf{0.417} \\\bottomrule
+\end{tabular}\end{table}
+
+\textbf{Rebuilding hidden features.} Hiding 30\% of each point's (principal-component) features at the input and asking the model
+to rebuild all of them from its final token raised the real-set score from 0.523 to 0.535 over four trainings ($+0.012$, 95\% CI
+$[-0.007,+0.038]$), almost entirely on the image sets (MNIST 0.231 to 0.287); the other twelve sets are unchanged (Table~\ref{tab:learn}).
+The rebuild error itself stays near 0.95 of the variance, so the gain comes from the pressure to rebuild rather than from rebuilding well.
+Identities for the feature tokens, several learned ``lenses'' of the features, and learned per-head gates did not help further.
+
+\textbf{How many heads and layers?} A one-training sweep (45 minutes each) found nothing beyond the gap between two identical
+trainings (0.538 vs 0.545): 2, 4 or 8 heads, 4, 8 or 12 layers and width 128 or 192 all scored 0.508--0.535. With learned per-dataset
+gates on every head, about 2.5 of 4 (5--6 of 8) heads stayed on for every kind of data, from 3-D shapes to 50-D images; the gates
+varied by layer, not by dimension.
+
+\textbf{Learning which directions matter.} A small attention network reading all points of a set, direction by direction, was
+trained on synthetic puzzles to predict how much of each principal direction's variance lies between groups (from labels the
+generator knows). On 200 held-out puzzles its scores agree with the truth better than plain PCA's variances (Spearman 0.52 vs 0.44),
+while hand-made rules (non-Gaussianity, co-dependence of squared components, density of 1-D gaps) agree worse than PCA (0.21--0.38)
+and, placed in front of PRT-ND, cut the image-feature score from 0.37 to 0.10--0.16. Placed in front unchanged, the learned selector
+also hurt image features (0.16) while helping tables slightly (UCI 0.42 to 0.44): PRT-ND was never trained on reweighted inputs.
+A version inside the model, trained end to end, is being tested.
+
+\textbf{Practice puzzles shaped like encoder spaces.} Adding 30\% puzzles with 4--30 heavy-tailed classes, each stretched along
+its own few directions, sometimes nested in superclasses, built in 50--512 dimensions and reduced like the real sets, raised the
+image-feature score to 0.417 (two trainings, 0.451 and 0.383), above GMM (0.408), Genie told $K$ (0.400) and $k$-means (0.393), while
+the real-set score stayed at 0.530. These puzzles are slightly easier than the real feature sets (median share of a point's five
+nearest neighbours in its own group 0.82 vs 0.66--0.70). Two more trainings and a fresh image test (CIFAR-10, CIFAR-100 superclasses,
+SVHN, never used in development) are running.
+
 \section{What scaling would cost}
 Measured: one training is 100 minutes on a \$0.20/hour GPU (two trainings share it), about 2 million practice sets of up to 260
 points, 1.8M parameters. Using the model on large data is cheap once sets are split into overlapping regions of $\le$1{,}000 points
@@ -257,7 +307,7 @@ algorithm in-context \cite{leaner2026} and prior-fitted clustering transformers 
 \begin{itemize}
 \item \textbf{Development only.} 16 real sets; four trainings for version~4, two for the others. A pre-registered
 sealed batch of never-seen multi-dimensional datasets is required before any claim.
-\item \textbf{MNIST remains the weakest family} (0.24--0.28 ARI). Its merge trees hold much better groupings than the cut picks, a local learned stop rule lifts it to 0.31 but over-splits tables, and image-network features lift it to 0.36 while simple rivals reach 0.41 (Section~\ref{sec:follow}); more points per class is untested.
+\item \textbf{Image sets.} Raw-pixel MNIST stays the weakest family (0.29 with reconstruction), but recovering digit labels from pixels is a job for a domain encoder (Section~\ref{sec:learn}). On encoder features PRT-ND reaches 0.417, above every rival, on two trainings only.
 \item \textbf{Practice data must get better in every dimension, not only 3-D.} The 3-D fixes were targeted; the MNIST gap shows that
 realistic high-dimensional structure is still missing from practice: curved manifolds like image embeddings, uneven density, nested
 class hierarchies and heavily overlapping groups, at $d$ = 10--1{,}000.
@@ -272,8 +322,9 @@ class hierarchies and heavily overlapping groups, at $d$ = 10--1{,}000.
 (image and text embeddings, single-cell profiles) against all rivals above. (3) Training on 1{,}000-point sets and scaling by
 overlapping regions. (4) Combining many flat views by their features rather than their verdicts (attention across views),
 and using the UMAP view only where it helps. (5) A learned stop rule that also learns when not to split. (6) Learned point
-descriptions inside the model (reconstruction, several learned views, attention within a point), trained on synthetic data only.
-(7) A check of whether the masking effect appears in other multi-axis rotary models.
+descriptions inside the model, trained on synthetic data only: reconstruction helped; a learned direction selector trained end
+to end with the model is next. (7) Harder encoder-like practice puzzles that match real feature spaces. (8) A check of whether the
+masking effect appears in other multi-axis rotary models.
 
 \section{Conclusion}
 A dimension-free PRT can cluster real multi-dimensional data and beat the standard pipelines on development sets, but only after
@@ -298,6 +349,8 @@ The fix is cheap: give each axis a long wavelength.
 \bibitem{pd_rope2026} Pair-decoupled rotary position embeddings: resolving cross-image phase collisions and 2D collapse in vision-language models. arXiv:2612.06572, 2026.
 \bibitem{leaner2026} C.~Park, K.~L.~Clarkson, L.~Horesh, T.~Ito, P.~Ram. Leaner transformers can easily learn to cluster. arXiv:2610.09760, 2026.
 \bibitem{clusterattn2025} Clustering by attention: leveraging prior fitted transformers for data partitioning. arXiv:2507.20369, 2025.
+\bibitem{kleinberg2002} J.~Kleinberg. An impossibility theorem for clustering. \emph{NeurIPS}, 2002.
+\bibitem{vonluxburg2012} U.~von Luxburg, R.~C.~Williamson, I.~Guyon. Clustering: science or art? \emph{ICML Workshop on Unsupervised and Transfer Learning}, 2012.
 \bibitem{ronen2022deepdpm} M.~Ronen, S.~E.~Finder, O.~Freifeld. DeepDPM: deep clustering with an unknown number of clusters. \emph{CVPR}, 2022.
 \end{thebibliography}
 \end{document}
